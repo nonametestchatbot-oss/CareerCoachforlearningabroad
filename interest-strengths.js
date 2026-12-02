@@ -76,7 +76,7 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&am
 function renderQuestions(){
  if(phase==='transition'){
   partLabel.textContent='PHẦN 1 ĐÃ HOÀN THÀNH'; questionTitle.textContent='Bạn đã hoàn thành 42 câu về sở thích nghề nghiệp.';
-  counter.textContent='1 / 2 phần'; fill.style.width=`${Math.round(42/122*100)}%`;
+  counter.textContent='1 / 2 phần'; fill.style.width=`${Math.round(42/82*100)}%`;
   progressCopy.textContent='Phần 1 · Sở thích nghề nghiệp RIASEC · 42 / 42 câu';
   questionList.innerHTML='<article class="question-card part-transition"><p class="eyebrow">HOÀN THÀNH BÀI 1</p><h3>Tiếp theo là Bài 2: Tự nhận xét thế mạnh.</h3><p>Phần này gồm 8 bảng lựa chọn. Ở mỗi dòng, hãy chọn câu mô tả bạn phù hợp hơn. Các câu trong bảng được ghép từ những nhóm khác nhau; tên nhóm sẽ chỉ xuất hiện trong kết quả.</p><p>Đây là hai bài riêng, mỗi bài khám phá một khía cạnh khác nhau. Câu trả lời Bài 1 đã được giữ lại để tạo báo cáo kết hợp.</p></article>';
   previous.disabled=false; previous.textContent='← Xem lại phần 1'; next.textContent='Bắt đầu phần 2 →'; feedback.textContent=''; window.scrollTo({top:0,behavior:'smooth'}); return;
@@ -85,13 +85,13 @@ function renderQuestions(){
  if(isInterest){
   const [start,end]=INTEREST_PAGES[page],items=HOLLAND_ITEMS.slice(start,end);
   partLabel.textContent='BÀI 1 · SỞ THÍCH NGHỀ NGHIỆP'; questionTitle.textContent='Bạn có hứng thú với hoạt động này không?';
-  counter.textContent=`${start+1}–${end} / 122`; fill.style.width=`${Math.round(Object.keys(answers).length/122*100)}%`;
+  counter.textContent=`${start+1}–${end} / 42`; fill.style.width=`${Math.round(Object.keys(answers).length/82*100)}%`;
   progressCopy.textContent=`Phần sở thích · ${end} / 42 câu đã hiển thị`;
   questionList.innerHTML=items.map((q,i)=>{const value=answers[q.id];return `<article class="question-card"><span class="question-number">Câu ${start+i+1} / 122</span><h3>${escapeHtml(q.text)}</h3><div class="answer-options" role="radiogroup" aria-label="Câu ${start+i+1}"><label class="answer-choice"><input type="radio" name="${q.id}" value="1" ${value===1?'checked':''} required><span>Có hứng thú</span></label><label class="answer-choice"><input type="radio" name="${q.id}" value="0" ${value===0?'checked':''}><span>Không hứng thú</span></label></div></article>`}).join('');
  } else {
   const table=page-INTEREST_PAGES.length,pairs=MI_TABLES[table];
   partLabel.textContent='BÀI 2 · TỰ NHẬN XÉT THẾ MẠNH'; questionTitle.textContent=`Bảng ${table+1}: Chọn câu mô tả bạn phù hợp hơn`;
-  counter.textContent=`Bảng ${table+1} / 8`; fill.style.width=`${Math.round((42+table*5)/122*100)}%`;
+  counter.textContent=`Bảng ${table+1} / 8`; fill.style.width=`${Math.round((42+table*5)/82*100)}%`;
   progressCopy.textContent=`Phần thế mạnh · Bảng ${table+1} / 8 · Chọn một câu trong mỗi cặp`;
   questionList.innerHTML=pairs.map((pair,i)=>{const value=answers[pair.id];return `<article class="question-card choice-table"><span class="question-number">Cặp ${i+1} / 5</span><div class="forced-choice"><label class="answer-choice"><input type="radio" name="${pair.id}" value="a" ${value==='a'?'checked':''} required><span>${escapeHtml(pair.a.text)}</span></label><span class="choice-divider">HOẶC / OR</span><label class="answer-choice"><input type="radio" name="${pair.id}" value="b" ${value==='b'?'checked':''}><span>${escapeHtml(pair.b.text)}</span></label></div></article>`}).join('');
  }
@@ -136,7 +136,7 @@ function showResults(){
 }
 function start(){intro.hidden=true;results.hidden=true;quiz.hidden=false;page=0;renderQuestions();}
 $('#start').addEventListener('click',start);
-$('#question-form').addEventListener('change',event=>{const input=event.target;if(input.matches('input[type="radio"]'))answers[input.name]=input.name.startsWith('pair-')?input.value:Number(input.value);fill.style.width=`${Math.round(Object.keys(answers).length/122*100)}%`;});
+$('#question-form').addEventListener('change',event=>{const input=event.target;if(input.matches('input[type="radio"]'))answers[input.name]=input.name.startsWith('pair-')?input.value:Number(input.value);fill.style.width=`${Math.round(Object.keys(answers).length/82*100)}%`;});
 $('#question-form').addEventListener('submit',event=>{
  event.preventDefault();
  if(phase==='transition'){phase='questions';page=INTEREST_PAGES.length;renderQuestions();return;}
