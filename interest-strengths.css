@@ -6,10 +6,22 @@
 
 
 /* The second assessment uses compact forced-choice tables rather than isolated statements. */
-.forced-choice{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:12px;margin-top:12px}
-.choice-table .answer-choice{display:flex;align-items:flex-start;gap:10px;min-height:100%;padding:16px;border:1px solid #d7e4e7;border-radius:14px;background:#fff;line-height:1.55;cursor:pointer}
-.choice-table .answer-choice:has(input:checked){border-color:#27828b;background:#eff8f7;box-shadow:0 0 0 1px #27828b}
-.choice-table .answer-choice input{flex:none;margin-top:5px;accent-color:#27828b}
-.choice-divider{align-self:center;color:#5c6c79;font-size:.8rem;font-weight:700;letter-spacing:.06em}
 .part-transition{background:#f1f8f7;border-left:5px solid #27828b;padding:24px}
-@media(max-width:700px){.forced-choice{grid-template-columns:1fr;gap:8px}.choice-divider{text-align:center;padding:2px}.choice-table .answer-choice{min-height:0}}
+
+/* The WordPress host supplies the site's sole header and page scroll when embedded. */
+.embedded-assessment .site-header,.embedded-assessment>footer{display:none!important}
+.embedded-assessment .shell{margin-top:18px}
+.strength-table-wrap{overflow:visible;border:1px solid var(--line);border-radius:14px;background:#fff}
+.strength-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.strength-table thead th{padding:12px 16px;text-align:left;background:#eef7f6;color:var(--navy);font-size:13px}
+.strength-table thead th:first-child{width:54%}
+.strength-table tbody tr+tr{border-top:1px solid var(--line)}
+.strength-table tbody th,.strength-table tbody td{padding:12px 16px;text-align:left;vertical-align:middle}
+.strength-table tbody th{font-weight:500}
+.strength-prompt{display:block;color:var(--navy);font-size:15px;font-weight:650;line-height:1.45}
+.strength-table .question-number{margin:0 0 3px;font-size:10px}
+.strength-answers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.strength-answer{display:flex;gap:7px;align-items:center;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:12px;line-height:1.3;cursor:pointer}
+.strength-answer:has(input:checked){border-color:var(--teal);background:#edf7f5;box-shadow:inset 0 0 0 1px var(--teal)}
+.strength-answer input{flex:none;width:16px;height:16px;margin:0;accent-color:var(--teal)}
+@media(max-width:700px){.strength-table thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.strength-table,.strength-table tbody,.strength-table tr,.strength-table th,.strength-table td{display:block;width:100%}.strength-table tbody tr{padding:12px}.strength-table tbody th,.strength-table tbody td{padding:4px 0}.strength-prompt{font-size:14px}.strength-answers{grid-template-columns:1fr 1fr;gap:6px}.strength-answer{padding:8px;font-size:11px;min-height:40px}}
