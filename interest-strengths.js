@@ -87,7 +87,7 @@ function renderQuestions(){
   partLabel.textContent='BÀI 1 · SỞ THÍCH NGHỀ NGHIỆP'; questionTitle.textContent='Bạn có hứng thú với hoạt động này không?';
   counter.textContent=`${start+1}–${end} / 42`; fill.style.width=`${Math.round(Object.keys(answers).length/82*100)}%`;
   progressCopy.textContent=`Phần sở thích · ${end} / 42 câu đã hiển thị`;
-  questionList.innerHTML=items.map((q,i)=>{const value=answers[q.id];return `<article class="question-card"><span class="question-number">Câu ${start+i+1} / 122</span><h3>${escapeHtml(q.text)}</h3><div class="answer-options" role="radiogroup" aria-label="Câu ${start+i+1}"><label class="answer-choice"><input type="radio" name="${q.id}" value="1" ${value===1?'checked':''} required><span>Có hứng thú</span></label><label class="answer-choice"><input type="radio" name="${q.id}" value="0" ${value===0?'checked':''}><span>Không hứng thú</span></label></div></article>`}).join('');
+  questionList.innerHTML=items.map((q,i)=>{const value=answers[q.id];return `<article class="question-card"><span class="question-number">Câu ${start+i+1} / 42</span><h3>${escapeHtml(q.text)}</h3><div class="answer-options" role="radiogroup" aria-label="Câu ${start+i+1}"><label class="answer-choice"><input type="radio" name="${q.id}" value="1" ${value===1?'checked':''} required><span>Có hứng thú</span></label><label class="answer-choice"><input type="radio" name="${q.id}" value="0" ${value===0?'checked':''}><span>Không hứng thú</span></label></div></article>`}).join('');
  } else {
   const table=page-INTEREST_PAGES.length,pairs=MI_TABLES[table];
   partLabel.textContent='BÀI 2 · TỰ NHẬN XÉT THẾ MẠNH'; questionTitle.textContent=`Bảng ${table+1}: Chọn câu mô tả bạn phù hợp hơn`;
