@@ -1,0 +1,56 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Workspace MBTI | Linh Coach</title>
+<style>body{max-width:1040px;margin:auto;padding:22px;background:#f5f8f8;color:#183949;font:16px/1.55 system-ui;overflow-wrap:anywhere}section,article{background:white;border:1px solid #dae7e5;border-radius:16px;padding:20px;margin:14px 0}article{border-left:5px solid #adbfc6}article.open{border-left-color:#198576}button,input,select{padding:11px 15px;border-radius:10px;border:1px solid #aac4c1;background:white;font:inherit;max-width:100%;box-sizing:border-box;margin:4px}button{background:#126960;color:white;border:none;cursor:pointer}button:disabled{opacity:.4}a,summary{color:#126960;cursor:pointer}small{display:block;color:#496675}h1,h2,p{margin:0 0 12px}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}output{font-weight:bold;color:#99440e;display:block}strong{color:#126960}#status{position:sticky;top:0;background:#fff1d6}#status:empty{display:none}</style></head>
+<body><a href="/admin">← Workspace quản lý</a><h1>MBTI · 16 loại tính cách</h1><p>Quyền và kết quả tại đây chỉ áp dụng cho bài MBTI.</p>
+<output id="status" role="status">Đang kiểm tra phiên quản trị…</output>
+<main hidden id="desk"><section><h2>Cấp quyền trước khi làm bài</h2>
+<p>Dùng đúng email của người làm. Gửi riêng mã một lần cho họ để nhập bên dưới báo cáo. Nếu đã có kết quả, anh có thể mở trực tiếp ở danh sách bên dưới.</p>
+<form id="invite"><input aria-label="Email nhận quyền" type="email" placeholder="Email nhận quyền" required><button>Tạo mã MBTI</button></form><output id="newcode"></output>
+<details><summary>Danh sách mã gần nhất</summary><div id="invites"></div></details></section>
+<div class="row"><h2>Người làm MBTI</h2><form id="filter"><input type="email" placeholder="Tìm email chính xác" aria-label="Tìm email"><button>Tìm / tải lại</button></form></div>
+<div id="rows"></div><div class="row"><button id="prev">← Trước</button><span id="range"></span><button id="next">Sau →</button></div></main>
+<script>
+const $=id=>document.getElementById(id),key='linhCoachCrmSession',fmt=x=>new Date(x).toLocaleString('vi-VN'),esc=x=>String(x||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+let offset=0,rows=[],lock=false;
+async function call(action,body={}){
+ let session=JSON.parse(localStorage.getItem(key)||sessionStorage.getItem(key)||'null');
+ if(!session||Date.now()-session.createdAt>30*86400000)throw Error('auth');
+ if(session.expiresAt<Date.now()+30000){
+ const r=await fetch('/api/crm?action=auth-refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refreshToken:session.refreshToken})});
+ const d=await r.json();if(!r.ok||!d.ok)throw Error('auth');
+ session={...session,...d,expiresAt:Date.now()+50*60000};localStorage.setItem(key,JSON.stringify(session));sessionStorage.setItem(key,JSON.stringify(session))
+ }
+ const response=await fetch('/api/register?product=mbti',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.accessToken},body:JSON.stringify({action:'admin-'+action,...body})});
+ if(response.status===403)throw Error('auth');
+ if(!response.ok)throw Error('failed');
+ return await response.json()
+}
+async function perform(fn){
+ if(lock)return;
+ lock=true;$('status').textContent='Đang tải…';
+ try{await fn();$('status').textContent=''}
+ catch(e){if(e.message==='auth'){$('desk').hidden=true;$('status').innerHTML='<a href="/admin">Đăng nhập lại bằng email quản trị</a>'}else $('status').textContent='Chưa xử lý được. Tải lại để kiểm tra trước khi thử tiếp.'}
+ finally{lock=false}
+}
+async function list(){
+ const data=await call('list',{offset,email:$('filter').elements[0].value});
+ $('desk').hidden=false;rows=data.rows.slice(0,50);
+ $('invites').innerHTML=data.invites.map(x=>'<p>'+esc(x.email)+' · '+fmt(x.created_at)+' · '+(x.used_at?'Đã dùng':'Chưa dùng')+'</p>').join('')||'Chưa có mã.';
+ $('rows').innerHTML=rows.map((x,i)=>{
+ const open=x.manual_at||x.paid_at;
+ return '<article class="'+(open?'open':'')+'"><div class="row"><b>'+esc(x.name)+' · '+esc(x.email)+'</b><strong>'+(x.paid_at?'Đã thanh toán · 1.000.000 đ':x.manual_at?'Đã cấp quyền':x.order_code?'Chờ thanh toán':x.profile?'Miễn phí':'Đang làm')+'</strong></div><small>'+fmt(x.created_at)+' · '+x.language.toUpperCase()+' · '+esc(x.occupation||'Chưa ghi nghề')+' · '+(x.marketing?'Đồng ý nhận email':'Không đăng ký email')+'</small><p>'+esc(x.goal)+'</p><div class="row"><b>'+esc(x.profile)+' '+esc(x.order_code)+'</b><div>'+(x.profile?'<button data-report="'+i+'">Xem báo cáo</button>'+(open?'':'<button data-grant="'+i+'">Mở khóa bài này</button>'):'')+'</div></div><div id="r'+i+'"></div></article>'
+ }).join('')||'Chưa có lượt làm phù hợp.';
+ $('prev').disabled=!offset;$('next').disabled=data.rows.length<51;$('range').textContent='Trang '+(1+offset/50)
+}
+$('filter').onsubmit=e=>{e.preventDefault();perform(()=>{offset=0;return list()})};
+$('prev').onclick=()=>perform(()=>{offset-=50;return list()});$('next').onclick=()=>perform(()=>{offset+=50;return list()});
+$('invite').onsubmit=e=>{e.preventDefault();perform(async()=>{
+ const email=$('invite').elements[0].value.trim();
+ const d=await call('invite',{email});$('newcode').textContent=email+' · '+d.code+' · Sao chép ngay, mã chỉ hiện lần này.';await list()
+})};
+$('rows').onclick=e=>{const {report,grant}=e.target.dataset;
+ if(grant!==undefined){const row=rows[grant];if(confirm('Mở miễn phí toàn bộ báo cáo '+row.profile+' cho '+row.email+'?'))perform(async()=>{await call('grant',{id:row.id});await list()})}
+ if(report!==undefined)perform(async()=>{const box=$('r'+report);if(box.innerHTML){box.innerHTML='';return}
+ const d=await call('report',{id:rows[report].id});
+ box.innerHTML=d.report.vi.map((group,i)=>'<h3>'+['Sự nghiệp','Phát triển bản thân','Mối quan hệ'][i]+'</h3>'+group.map(p=>'<p>'+esc(p)+'</p>').join('')).join('')})};
+perform(list);
+</script></body></html>

@@ -1,3 +1,4 @@
+import { confirmMbti } from '../lib/mbti.js';
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' });
   const expected = `Apikey ${process.env.SEPAY_API_KEY || ''}`;
@@ -27,6 +28,7 @@ export default async function handler(req, res) {
   if (gateway !== 'OCB' || subAccount !== virtualAccount || transaction.transferType !== 'in' || !Number.isSafeInteger(amount) || amount <= 0) {
     return res.status(200).json({ success: true, ignored: true });
   }
+  if (/LC\d{8}[ ._-]*MBTI/.test(content)) return confirmMbti(transaction,res);
   if (!/^LC\d{8}$/.test(code) && !/\bLC\d{8}\b/.test(content)) {
     return res.status(200).json({ success: true, ignored: true });
   }

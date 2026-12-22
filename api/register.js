@@ -1,3 +1,4 @@
+import { mbti } from '../lib/mbti.js';
 import crypto from 'node:crypto';
 import { upsertLead } from '../lib/crm.js';
 import { normalizeEmail, supabaseTable } from '../lib/supabase.js';
@@ -7,6 +8,7 @@ const BANK_CODE = 'OCB';
 const ACCOUNT_NAME = 'NGUYEN VU PHU LINH';
 
 export default async function handler(req, res) {
+  if (req.query?.product === 'mbti') return mbti(req,res);
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' });
 
   const body = typeof req.body === 'string' ? Object.fromEntries(new URLSearchParams(req.body)) : (req.body || {});
