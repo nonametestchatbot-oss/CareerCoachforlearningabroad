@@ -11,7 +11,7 @@ const get=k=>{try{return sessionStorage.getItem('mbti1-'+k)}catch{return null}};
 const save=(k,v)=>{try{sessionStorage.setItem('mbti1-'+k,v)}catch{}};
 const hash=location.hash.slice(1);
 let lang=get('lang')==='en'?'en':'vi',token=/^[0-9a-f]{64}$/.test(hash)?hash:get('key')||'';
-if(hash){history.replaceState({},'',location.pathname);save('key',token)}
+if(hash){lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'vi';save('lang',lang);history.replaceState({},'',location.pathname);save('key',token)}
 let view='home',draft={},questions,answers=[],page=0,ties={},pending=[],result,payment,timer,busy=false;
 const t=(vi,en)=>lang==='vi'?vi:en;
 const title=()=>t(['Sự nghiệp','Phát triển bản thân','Mối quan hệ'],['Career','Personal Growth','Relationships']);
@@ -28,7 +28,7 @@ async function api(action,values={}){
 }
 function home(){
  const pain=t(['Bạn làm tốt công việc hiện tại nhưng sáng thứ Hai lại chẳng muốn đi làm. Bạn đang chán nghề hay mệt vì cách công việc được tổ chức?','Bạn đã thử nhiều cách lập kế hoạch mà vẫn bỏ dở. Thử nhìn lại thời điểm bạn thường mất hứng và chọn một cách bắt đầu khác.','Bạn vừa đưa ra giải pháp thì người kia im lặng. Điều bạn xem là quan tâm có thể được đón nhận ra sao?'],['You do your job well yet dread Monday. Is it the work itself or the way your week is organised?','You keep dropping plans you care about. Find the point where your energy dips and try a different starting habit.','You offer a solution and the other person falls silent. How might your way of showing care come across?']);
- return `<div class="hero"><div>${tag(t('16 loại tính cách','16 personality types'))}<h1>${t('Vì sao có việc bạn làm rất tốt mà vẫn thấy mệt?','Why does work you do well still drain you?')}</h1><p>${t('Nhìn lại cách bạn chọn việc, thay đổi thói quen và kết nối với người thân qua 70 tình huống quen thuộc.','Explore the choices you make at work, the habits you keep and the way you connect with others through 70 everyday questions.')}</p>${btn('lead',t('Làm bài miễn phí →','Start for free →'))}<small>${t('Xem ngay kết quả tóm tắt · Không cần thẻ','Get an instant preview · No card required')}</small></div>${art}</div>
+ return `<div class="hero"><div>${tag(t('Bài test MBTI · 16 loại tính cách','MBTI test · 16 personality types'))}<h1>${t('Vì sao có việc bạn làm rất tốt mà vẫn thấy mệt?','Why does work you do well still drain you?')}</h1><p>${t('Nhìn lại cách bạn chọn việc, thay đổi thói quen và kết nối với người thân qua 70 tình huống quen thuộc.','Explore the choices you make at work, the habits you keep and the way you connect with others through 70 everyday questions.')}</p>${btn('lead',t('Làm bài miễn phí →','Start for free →'))}<small>${t('Xem ngay kết quả tóm tắt · Không cần thẻ','Get an instant preview · No card required')}</small></div>${art}</div>
  <div class="topics">${title().map((s,i)=>'<article><h3>'+s+'</h3><p>'+pain[i]+'</p></article>').join('')}</div>
  <div class="panel"><h3>${t('Sau câu hỏi cuối cùng, bạn nhận được gì?','What will you take away?')}</h3><p>${t('Bạn sẽ biết tên nhóm tính cách của mình, nhận một việc để thử trong nghề và một bài tập phát triển bản thân. Bản miễn phí gồm 3/10 mục của mỗi phần này.','Get your profile name, a career experiment and a personal exercise. The free preview includes 3 of 10 insights in each of these two sections.')}</p><p>${t('Mở cả ba phần, gồm Mối quan hệ, với phí một lần ','Unlock all three sections including Relationships for a single payment of ')}<b>${money()}</b>.</p>${btn('lead',t('Khám phá nhóm của tôi','Explore my type'))}</div>
  <small>${t('Bài tự khám phá rút gọn theo mô hình MBTI. Hãy đối chiếu với trải nghiệm của bạn trước khi quyết định về nghề nghiệp hay các mối quan hệ.','An abbreviated self-reflection exercise based on the MBTI framework. Check your results against lived experience before making career or relationship decisions.')}</small>
@@ -106,7 +106,7 @@ function received(d){
  if(d.payment){payment=d.payment;redraw('checkout');return}
  result=d;redraw('report')
 }
-function privateLink(){return location.origin+'/mbti#'+token}
+function privateLink(){return location.origin+'/mbti?lang='+lang+'#'+token}
 function errorText(message){
  err.textContent=message;err.scrollIntoView({block:'nearest'});tell('lc-mbti-size')
 }
@@ -121,7 +121,7 @@ async function run(a){
   if(a==='start'){
    keep();if(!draft.goal?.trim())return $('goal').focus();
    const d=await api('start',{...draft,consent:!!draft.consent,marketing:!!draft.marketing,language:lang});
-   token=d.token;save('key',token);page=0;answers=[];ties={};persist();received(d)
+   token=d.token;save('key',token);draft={};page=0;answers=[];ties={};persist();received(d)
   }
   if(a==='previous'){
    if(view==='tie')redraw('quiz');else if(page){page--;persist();redraw()}else{persist();redraw('home')}
@@ -144,7 +144,7 @@ async function run(a){
    catch{$('copied').innerHTML='<input class="code" readonly value="'+esc(privateLink())+'">';$('copied').firstChild.select()}
   }
  }catch(e){
-  if(a==='poll')return;
+  if(a==='poll'){if($('pending'))$('pending').textContent=t('Đang kết nối lại. Vui lòng không chuyển tiền lần nữa.','Reconnecting. Please do not pay again.');return}
   if(e.message==='401'||a==='resume'&&e.message==='invalid'){save('key','');token='';redraw('home')}
   errorText(e.message==='code'?t('Kiểm tra mã, email và tình trạng sử dụng mã.','Check the code, email and whether it was already used.'):t('Chưa xử lý được. Kiểm tra dữ liệu, kết nối và thử lại hoặc liên hệ linhcoach.eqstrength@gmail.com.','Unable to continue. Check your details and connection or contact linhcoach.eqstrength@gmail.com.'))
  }finally{busy=false}
