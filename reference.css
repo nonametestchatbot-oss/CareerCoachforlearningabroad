@@ -237,3 +237,23 @@ html{scroll-padding-top:96px}
 .site-header .menu-toggle{display:none}
 @media(max-width:680px){.site-header .header-inner{position:relative}.site-header .menu-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--navy);font-size:12px;font-weight:700}.site-header .button-small{display:none}.site-header nav.is-open{position:absolute;top:100%;left:0;right:0;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:8px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(29,55,75,.14)}.site-header nav.is-open a{padding:12px 4px;border-bottom:1px solid var(--line)}.site-header nav.is-open a:last-child{border-bottom:0}}
 
+
+
+/* Homepage checklist and clearer trust copy */
+.hero-checklist{display:grid;gap:10px;margin:0 0 28px;padding:0;list-style:none;max-width:630px}
+.hero-checklist li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;padding:12px 15px;border:1px solid #d9e8ec;border-radius:12px;background:#fff}
+.hero-checklist li>span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--pale);color:var(--teal);font-size:11px;font-weight:800}
+.hero-checklist strong,.hero-checklist small{display:block}
+.hero-checklist strong{color:var(--navy);font-size:14px;line-height:1.3}
+.hero-checklist small{margin-top:3px;color:var(--muted);font-size:12px;line-height:1.4}
+.trust-grid .trust-long-title{font-size:17px;line-height:1.3}
+.checklist-list{list-style:none!important;counter-reset:checklist;margin:0!important;padding:0!important}
+.checklist-list li{position:relative;counter-increment:checklist;padding-left:45px;margin:20px 0!important}
+.checklist-list li:before{content:"0" counter(checklist);position:absolute;left:0;top:0;color:var(--teal);font-size:12px;font-weight:800}
+.checklist-list strong,.checklist-list span{display:block}
+.checklist-list strong{margin-bottom:4px}
+.contrast-before .checklist-list span{color:var(--muted)}
+.contrast-after .checklist-list span{color:#e2edf0}
+.review-feature .review-intro{margin:0 0 18px;color:var(--navy);font-weight:700}
+@media(max-width:900px){.hero-checklist{gap:8px}.hero-checklist li{padding:10px 12px}.trust-grid .trust-long-title{font-size:16px}}
+@media(max-width:680px){.hero-checklist{margin-bottom:22px}.hero-checklist li{grid-template-columns:30px 1fr}.hero-checklist small{font-size:12px}.trust-grid .trust-long-title{font-size:14px}.checklist-list li{margin:16px 0!important}}
