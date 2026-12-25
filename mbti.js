@@ -63,19 +63,37 @@ function quiz(){
  <div class="bar">${btn('previous',t('← Quay lại','← Back'),'light')}<button>${more||page===9?t('Xem kết quả →','View result →'):t('Tiếp tục →','Continue →')}</button></div></form></div>`;
 }
 function saveLink(){return `<div class="save"><small>${t('Giữ đường dẫn riêng để xem lại trên thiết bị khác. Ai có liên kết cũng có thể đọc kết quả của bạn.','Save your private link for other devices. Anyone with this link can read your result.')}</small>${btn('copy',t('Sao chép liên kết riêng','Copy private link'),'link')}<div id="copied"></div></div>`}
+const portraits={"Architect": "Kiến trúc sư", "Logician": "Nhà tư duy logic", "Commander": "Nhà chỉ huy", "Debater": "Nhà tranh biện", "Advocate": "Người bênh vực", "Mediator": "Người hòa giải", "Protagonist": "Người dẫn dắt", "Campaigner": "Người truyền cảm hứng", "Logistician": "Nhà hậu cần", "Defender": "Người bảo hộ", "Executive": "Nhà điều hành", "Consul": "Người kết nối", "Virtuoso": "Bậc thầy kỹ thuật", "Adventurer": "Nhà phiêu lưu", "Entrepreneur": "Doanh nhân", "Entertainer": "Nghệ sĩ trình diễn"};
+function profileTitle(){
+ const n=result.profile;
+ return lang==='vi'&&Object.hasOwn(portraits,n)?esc(portraits[n])+' <span class="english" lang="en">'+esc(n)+'</span>':esc(n);
+}
+function identity(){
+ const n=result.profile,idx=Object.keys(portraits).indexOf(n);
+ const face=idx<0?'':'<div class="portrait"><img src="/mbti-portraits.jpg" alt="'+esc(t(portraits[n],n))+'" style="left:-'+(idx%4*100)+'%;top:-'+(Math.floor(idx/4)*100)+'%"></div>';
+ return `<div class="identity mood-${Math.floor(idx/4)}">${face}<div class="bio">${tag(result.unlocked?t('Báo cáo đầy đủ','Full report'):t('Kết quả miễn phí','Free preview'))}<h1>${profileTitle()}</h1>
+ <p>${t('Hãy nhớ lại câu hỏi bạn đặt ra lúc bắt đầu. Trong những gợi ý dưới đây, điều gì bạn muốn thử trước?','Think back to the question you started with. Which suggestion would you like to try first?')}</p>
+ <div class="switch" role="group" aria-label="${t('Ngôn ngữ báo cáo','Report language')}"><button data-lang="vi" lang="vi" aria-pressed="${lang==='vi'}">Tiếng Việt</button><button data-lang="en" lang="en" aria-pressed="${lang==='en'}">English</button></div></div></div>`;
+}
+function reading(i){
+ const chapters=result.unlocked&&result.guides?.[lang]?.[i];
+ if(!chapters?.length)return '';
+ return '<div class="reading"><h3>'+t('Đọc phân tích chi tiết','Read the full analysis')+'</h3>'+chapters.map(([title,pages],c)=>
+ '<details data-chapter="'+i+'-'+c+'"><summary>'+esc(title)+'</summary><div class="chapter">'+pages.map(p=>p.split('\n').filter(Boolean).map(line=>line.length<75&&!/[.,?!:;”]$/.test(line)?'<h4>'+esc(line)+'</h4>':'<p>'+esc(line)+'</p>').join('')).join('')+'</div></details>').join('')+'</div>';
+}
 function report(){
  const labels=t([
  'Thế mạnh trong công việc|Thử trong tuần này|Điều cần quan sát|Hướng nghề để kiểm chứng|Môi trường làm việc|Cách học|Khi phỏng vấn|Làm việc nhóm|Cách nhóm ra quyết định|Kế hoạch 30 ngày',
  'Điểm dễ bỏ qua|Một thay đổi nhỏ|Câu hỏi cho bạn|Nhịp năng lượng|Kiểm chứng suy nghĩ|Nhìn lại tiến bộ|Phản hồi và lòng tự trọng|Ra quyết định|Cam kết trong tuần|Sau bảy ngày',
  'Trong tình yêu|Một cách mở lời|Tình bạn|Lắng nghe|Kiểm tra cách hiểu|Khi bất đồng|Hàn gắn|Kế hoạch chung|Kết nối gia đình|Đồng hành với người thân|Thói quen cùng nhau'
  ],['Your contribution|Try this week|What to observe|Paths to test|Work environment|Learning style|Interview question|Collaboration|Team decisions|30-day plan','A blind spot|One small shift|A question for you|Energy|Test an assumption|Progress|Feedback and self-worth|Decisions|This week’s commitment|After seven days','Love|A conversation starter|Friendship|Listening|Checking assumptions|Disagreements|Repair|Shared plans|Family connection|Supporting family|Shared habits']);
- return `<div class="narrow report"><div class="panel">${tag(result.unlocked?t('Báo cáo đầy đủ','Full report'):t('Kết quả miễn phí','Free preview'))}<h1>${esc(result.profile)}</h1><p>${t('Khi đọc, hãy nhớ lại câu hỏi bạn đặt ra lúc bắt đầu và tìm một gợi ý bạn muốn thử trước.','Revisit your opening question and choose one suggestion you want to try first.')}</p>${saveLink()}</div>
- ${title().map((s,i)=>`<section><h2>${s} ${!result.unlocked&&i===2?'🔒':''}</h2>${result.report[lang][i].map((p,j)=>`<div class="field"><b>${labels[i].split('|')[j]}</b><p>${esc(p)}</p></div>`).join('')}${!result.unlocked&&i<2?'<small>'+t('Bạn đã xem 3/10 mục.','You’ve read 3 of 10 insights.')+'</small>':''}</section>`).join('')}
+ return `<div class="narrow report">${identity()}${saveLink()}
+ ${title().map((s,i)=>`<section><h2>${s} ${!result.unlocked&&i===2?'🔒':''}</h2>${result.report[lang][i].map((p,j)=>`<div class="field"><b>${labels[i].split('|')[j]}</b><p>${esc(p)}</p></div>`).join('')}${!result.unlocked&&i<2?'<small>'+t('Bạn đã xem 3/10 mục.','You’ve read 3 of 10 insights.')+'</small>':''}${reading(i)}</section>`).join('')}
  ${result.unlocked?btn('open',t('Mở bản riêng để lưu hoặc in','Open a standalone copy to save or print'),'light'):`<div class="pay">${tag(t('Bản trả phí','Paid report'))}<h2>${t('Xem trọn vẹn cả ba phần','Read all three sections')}</h2><p>${t('Khám phá hướng nghề để thử, lập kế hoạch 30 ngày và tìm cách mở lời khi có bất đồng với người thân.','Explore career paths, plan your next 30 days and find words for difficult conversations at home.')}</p><p>${t('70% còn lại của hai phần trên và toàn bộ Mối quan hệ chỉ mở khi thanh toán một lần hoặc được Linh Coach cấp quyền.','Unlock the remaining 70% of both sections and all of Relationships with a one-time payment or access from Linh Coach.')}</p>${btn('checkout',t('Xem toàn bộ','View full report')+' · '+money(),'primary')}</div>
  <details><summary>${t('Bạn được Linh Coach cấp quyền?','Has Linh Coach granted you access?')}</summary><form id="redeem"><input class="code" name="code" aria-label="Code" placeholder="${t('Mã mở khóa theo email','Access code for your email')}" required><button>${t('Dùng mã','Redeem')}</button></form>${btn('refresh',t('Kiểm tra quyền đã cấp trực tiếp','Check direct access'),'link')}</details>`}
  <p>${btn('again',t('Làm bài mới','New test'),'link')}</p></div>`;
 }
-function checkout(){return `<div class="narrow">${tag(t('Thanh toán một lần','One-time payment'))}<h1>${t('Mở khóa báo cáo','Unlock report')} · ${esc(result.profile)}</h1>
+function checkout(){return `<div class="narrow">${tag(t('Thanh toán một lần','One-time payment'))}<h1>${t('Mở khóa báo cáo','Unlock report')} · ${profileTitle()}</h1>
  <div class="panel"><h2>${money()}</h2><p>${t('Quét mã bằng ứng dụng ngân hàng. Giữ nguyên số tiền và toàn bộ nội dung chuyển khoản.','Scan with your banking app. Keep the exact amount and transfer memo.')}</p>
  <img class="qr" referrerpolicy="no-referrer" src="${esc(payment.qr)}" alt="VietQR · OCB">
  OCB · NGUYEN VU PHU LINH<br><b>${esc(payment.account)}</b><br>${t('Nội dung chuyển khoản','Transfer memo')}<b class="code">${esc(payment.memo)}</b>
@@ -88,7 +106,7 @@ function update(){
  if($('count')){$('count').textContent=n+' / 70';app.querySelector('progress').value=n}
 }
 function redraw(next=view,scroll=true){
- clearInterval(timer);view=next;err.textContent='';document.documentElement.lang=lang;
+ clearInterval(timer);view=next;document.body.classList.toggle("show-report",view==="report");err.textContent='';document.documentElement.lang=lang;
  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
  app.innerHTML=({home,lead,quiz,tie:quiz,report,checkout})[view]();update();
  if(scroll){window.scrollTo(0,0);tell('lc-mbti-top');app.focus({preventScroll:true})}
@@ -151,7 +169,12 @@ async function run(a){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||busy)return;
- if(b.dataset.lang){keep();lang=b.dataset.lang;save('lang',lang);redraw(view,false)}
+ if(b.dataset.lang){
+  const opened=Array.from(app.querySelectorAll('details[data-chapter][open]'),node=>node.dataset.chapter);
+  keep();lang=b.dataset.lang;save('lang',lang);redraw(view,false);
+  for(const node of app.querySelectorAll('details[data-chapter]'))node.open=opened.includes(node.dataset.chapter);
+  document.querySelector((view==='report'?'.identity':'header')+' [aria-pressed="true"]')?.focus({preventScroll:true})
+ }
  if(b.dataset.act)run(b.dataset.act)
 });
 app.addEventListener('change',e=>{
@@ -160,3 +183,7 @@ app.addEventListener('change',e=>{
 app.addEventListener('submit',e=>{e.preventDefault();run(({lead:'start',quiz:'next',redeem:'redeem'})[e.target.id])});
 redraw('home',false);
 if(token)run('resume');
+
+let restoreChapters=[];
+window.addEventListener('beforeprint',()=>{restoreChapters=Array.from(app.querySelectorAll('details[data-chapter]:not([open])'));for(const item of restoreChapters)item.open=true});
+window.addEventListener('afterprint',()=>{for(const item of restoreChapters)item.open=false;restoreChapters=[]});
