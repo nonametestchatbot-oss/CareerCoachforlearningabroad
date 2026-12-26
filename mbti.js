@@ -30,7 +30,7 @@ function home(){
  const pain=t(['Bạn làm tốt công việc hiện tại nhưng sáng thứ Hai lại chẳng muốn đi làm. Bạn đang chán nghề hay mệt vì cách công việc được tổ chức?','Bạn đã thử nhiều cách lập kế hoạch mà vẫn bỏ dở. Thử nhìn lại thời điểm bạn thường mất hứng và chọn một cách bắt đầu khác.','Bạn vừa đưa ra giải pháp thì người kia im lặng. Điều bạn xem là quan tâm có thể được đón nhận ra sao?'],['You do your job well yet dread Monday. Is it the work itself or the way your week is organised?','You keep dropping plans you care about. Find the point where your energy dips and try a different starting habit.','You offer a solution and the other person falls silent. How might your way of showing care come across?']);
  return `<div class="hero"><div>${tag(t('Bài test MBTI · 16 loại tính cách','MBTI test · 16 personality types'))}<h1>${t('Vì sao có việc bạn làm rất tốt mà vẫn thấy mệt?','Why does work you do well still drain you?')}</h1><p>${t('Nhìn lại cách bạn chọn việc, thay đổi thói quen và kết nối với người thân qua 70 tình huống quen thuộc.','Explore the choices you make at work, the habits you keep and the way you connect with others through 70 everyday questions.')}</p>${btn('lead',t('Làm bài miễn phí →','Start for free →'))}<small>${t('Xem ngay kết quả tóm tắt · Không cần thẻ','Get an instant preview · No card required')}</small></div>${art}</div>
  <div class="topics">${title().map((s,i)=>'<article><h3>'+s+'</h3><p>'+pain[i]+'</p></article>').join('')}</div>
- <div class="panel"><h3>${t('Sau câu hỏi cuối cùng, bạn nhận được gì?','What will you take away?')}</h3><p>${t('Bạn sẽ biết tên nhóm tính cách của mình, nhận một việc để thử trong nghề và một bài tập phát triển bản thân. Bản miễn phí gồm 3/10 mục của mỗi phần này.','Get your profile name, a career experiment and a personal exercise. The free preview includes 3 of 10 insights in each of these two sections.')}</p><p>${t('Mở cả ba phần, gồm Mối quan hệ, với phí một lần ','Unlock all three sections including Relationships for a single payment of ')}<b>${money()}</b>.</p>${btn('lead',t('Khám phá nhóm của tôi','Explore my type'))}</div>
+ <div class="panel"><h3>${t('Sau câu hỏi cuối cùng, bạn nhận được gì?','What will you take away?')}</h3><p>${t('Bạn sẽ biết nhóm tính cách của mình và được đọc miễn phí khoảng 30% nội dung mỗi phần Sự nghiệp và Phát triển bản thân. Mục lục cho bạn biết từng chương còn lại giúp bạn tìm hiểu điều gì.','Discover your personality type and read about 30% of each guide to Career and Personal Growth for free. See what each remaining chapter has to offer in the contents.')}</p><p>${t('Mở cả ba phần, gồm Mối quan hệ, với phí một lần ','Unlock all three sections including Relationships for a single payment of ')}<b>${money()}</b>.</p>${btn('lead',t('Khám phá nhóm của tôi','Explore my type'))}</div>
  <small>${t('Bài tự khám phá rút gọn theo mô hình MBTI. Hãy đối chiếu với trải nghiệm của bạn trước khi quyết định về nghề nghiệp hay các mối quan hệ.','An abbreviated self-reflection exercise based on the MBTI framework. Check your results against lived experience before making career or relationship decisions.')}</small>
  ${token?btn('resume',t('Mở lại lần làm gần nhất','Resume my last session'),'light'):''}`;
 }
@@ -126,11 +126,25 @@ function identity(){
  ${idx<0?'':'<p class="profile-summary">'+esc(t(...introductions[n]))+'</p>'}
  <div class="switch" role="group" aria-label="${t('Ngôn ngữ báo cáo','Report language')}"><button data-lang="vi" lang="vi" aria-pressed="${lang==='vi'}">Tiếng Việt</button><button data-lang="en" lang="en" aria-pressed="${lang==='en'}">English</button></div></div></div>`;
 }
+const lockIcon='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
 function reading(i){
- const chapters=result.unlocked&&result.guides?.[lang]?.[i];
+ const chapters=(result.unlocked?result.guides:result.preview)?.[lang]?.[i];
  if(!chapters?.length)return '';
- return '<div class="reading"><h3>'+t('Đọc phân tích chi tiết','Read the full analysis')+'</h3>'+chapters.map(([title,pages],c)=>
- '<details data-chapter="'+i+'-'+c+'"><summary>'+esc(title)+'</summary><div class="chapter">'+pages.map(p=>p.split('\n').filter(Boolean).map(line=>line.length<75&&!/[.,?!:;”]$/.test(line)?'<h4>'+esc(line)+'</h4>':'<p>'+esc(line)+'</p>').join('')).join('')+'</div></details>').join('')+'</div>';
+ const rows=chapters.map(([heading,pages,benefit,status],c)=>{
+  const locked=!result.unlocked&&(status==='locked'||i===2),partial=!result.unlocked&&status==='partial';
+  const label='<span class="topic-copy"><b>'+esc(heading)+'</b><span>'+esc(benefit)+'</span></span>';
+  const number='<span class="chapter-num">'+String(c+1).padStart(2,'0')+'</span>';
+  if(locked)return '<li class="closed-topic">'+number+label+'<span class="access-label">'+lockIcon+t('Đã khóa','Locked')+'</span></li>';
+  const action=partial?t('Đọc thử','Preview'):t('Đọc ngay','Read');
+  const text=pages.map(p=>p.split('\n').filter(Boolean).map(line=>line.length<75&&!/[.,?!:;”]$/.test(line)?'<h4>'+esc(line)+'</h4>':'<p>'+esc(line)+'</p>').join('')).join('');
+  const more=partial?'<div class="continue-reading"><p>'+t('Bạn đã đọc hết phần miễn phí của chương này.','You’ve reached the end of this chapter’s preview.')+'</p>'+btn('offer',t('Xem cách đọc tiếp','See how to keep reading'),'light')+'</div>':'';
+  return '<li><details data-chapter="'+i+'-'+c+'"><summary>'+number+label+'<span class="access-label"><span class="expand-label">'+action+'</span><span class="collapse-label">'+t('Thu gọn','Close')+'</span><span class="chevron" aria-hidden="true">⌄</span></span></summary><div class="chapter">'+text+more+btn('fold',t('Thu gọn chương','Close chapter'),'link')+'</div></details></li>';
+ }).join('');
+ return '<ol class="reading">'+rows+'</ol>';
+}
+function roadmap(){
+ const intro=result.unlocked?t('Chọn một phần để đọc. Bạn có thể mở từng chương và xem các gợi ý thực hành ở cuối mỗi phần.','Choose a section, open a chapter or explore the practical tips at the end of each section.'):t('Bạn có thể đọc khoảng 30% nội dung của từng phần Sự nghiệp và Phát triển bản thân. Chọn “Đọc ngay” hoặc “Đọc thử” để bắt đầu.','Read about 30% of each of the Career and Personal Growth guides. Choose “Read” or “Preview” to begin.');
+ return '<div class="roadmap"><h2>'+t('Bạn muốn hiểu rõ điều gì trước?','Where would you like to start?')+'</h2><p>'+intro+'</p><nav>'+title().map((s,i)=>btn('jump'+i,s,'light')).join('')+'</nav></div>';
 }
 function report(){
  const labels=t([
@@ -138,9 +152,13 @@ function report(){
  'Điểm dễ bỏ qua|Một thay đổi nhỏ|Câu hỏi cho bạn|Nhịp năng lượng|Kiểm chứng suy nghĩ|Nhìn lại tiến bộ|Phản hồi và lòng tự trọng|Ra quyết định|Cam kết trong tuần|Sau bảy ngày',
  'Trong tình yêu|Một cách mở lời|Tình bạn|Lắng nghe|Kiểm tra cách hiểu|Khi bất đồng|Hàn gắn|Kế hoạch chung|Kết nối gia đình|Đồng hành với người thân|Thói quen cùng nhau'
  ],['Your contribution|Try this week|What to observe|Paths to test|Work environment|Learning style|Interview question|Collaboration|Team decisions|30-day plan','A blind spot|One small shift|A question for you|Energy|Test an assumption|Progress|Feedback and self-worth|Decisions|This week’s commitment|After seven days','Love|A conversation starter|Friendship|Listening|Checking assumptions|Disagreements|Repair|Shared plans|Family connection|Supporting family|Shared habits']);
- return `<div class="narrow report">${identity()}${saveLink()}
- ${title().map((s,i)=>`<section><h2>${s} ${!result.unlocked&&i===2?'🔒':''}</h2>${result.report[lang][i].map((p,j)=>`<div class="field"><b>${labels[i].split('|')[j]}</b><p>${esc(p)}</p></div>`).join('')}${!result.unlocked&&i<2?'<small>'+t('Bạn đã xem 3/10 mục.','You’ve read 3 of 10 insights.')+'</small>':''}${reading(i)}</section>`).join('')}
- ${result.unlocked?btn('open',t('Mở bản riêng để lưu hoặc in','Open a standalone copy to save or print'),'light'):`<div class="pay">${tag(t('Bản trả phí','Paid report'))}<h2>${t('Xem trọn vẹn cả ba phần','Read all three sections')}</h2><p>${t('Khám phá hướng nghề để thử, lập kế hoạch 30 ngày và tìm cách mở lời khi có bất đồng với người thân.','Explore career paths, plan your next 30 days and find words for difficult conversations at home.')}</p><p>${t('70% còn lại của hai phần trên và toàn bộ Mối quan hệ chỉ mở khi thanh toán một lần hoặc được Linh Coach cấp quyền.','Unlock the remaining 70% of both sections and all of Relationships with a one-time payment or access from Linh Coach.')}</p>${btn('checkout',t('Xem toàn bộ','View full report')+' · '+money(),'primary')}</div>
+ return `<div class="narrow report">${identity()}${saveLink()}${roadmap()}
+ ${title().map((s,i)=>{
+   const status=result.unlocked?t('Đã mở toàn bộ','Full access'):i===2?t('Mục lục · Nội dung đã khóa','Contents · Locked'):t('Đọc miễn phí khoảng 30%','About 30% free');
+   const extra=result.unlocked?'<details class="practice" data-chapter="tips-'+i+'"><summary>'+t('Gợi ý thực hành','Practical tips')+'</summary>'+result.report[lang][i].map((p,j)=>'<div class="field"><b>'+esc(labels[i].split('|')[j])+'</b><p>'+esc(p)+'</p></div>').join('')+'</details>':'';
+   return `<section><div class="part-heading" id="section-${i}" tabindex="-1"><h2>${s}</h2><span>${status}</span></div>${reading(i)}${extra}${!result.unlocked&&i<2?btn('offer',t('Xem cách mở khóa 70% còn lại','How to unlock the remaining 70%'),'link'):''}</section>`;
+ }).join('')}
+ ${result.unlocked?btn('open',t('Mở bản riêng để lưu hoặc in','Open a standalone copy to save or print'),'light'):`<div class="pay" id="report-offer" tabindex="-1">${tag(t('Thanh toán một lần','One-time payment'))}<h2>${t('Đọc trọn bộ báo cáo của bạn','Read your complete report')}</h2><p>${t('Công việc nào đáng để bạn thử? Khi nào nên tin vào quyết định của mình? Vì sao người thân đôi lúc hiểu khác điều bạn muốn nói?','Which roles are worth trying? When can you trust your judgement? Why do loved ones sometimes miss what you mean?')}</p><p>${t('Mở khóa 70% còn lại của Sự nghiệp và Phát triển bản thân, toàn bộ phần Mối quan hệ cùng các gợi ý thực hành cho cả ba phần.','Unlock the remaining 70% of Career and Personal Growth, all of Relationships, and practical tips for all three sections.')}</p>${btn('checkout',t('Mở khóa toàn bộ','Unlock full report')+' · '+money(),'primary')}</div>
  <details><summary>${t('Bạn được Linh Coach cấp quyền?','Has Linh Coach granted you access?')}</summary><form id="redeem"><input class="code" name="code" aria-label="Code" placeholder="${t('Mã mở khóa theo email','Access code for your email')}" required><button>${t('Dùng mã','Redeem')}</button></form>${btn('refresh',t('Kiểm tra quyền đã cấp trực tiếp','Check direct access'),'link')}</details>`}
  <p>${btn('again',t('Làm bài mới','New test'),'link')}</p></div>`;
 }
@@ -220,6 +238,14 @@ async function run(a){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||busy)return;
+ if(b.dataset.act==='fold'){
+  const chapter=b.closest('details');chapter.open=false;
+  chapter.querySelector('summary').focus();return;
+ }
+ if(b.dataset.act==='offer'||/^jump[012]$/.test(b.dataset.act)){
+  const target=$(b.dataset.act==='offer'?'report-offer':'section-'+b.dataset.act.at(-1));
+  target.focus({preventScroll:true});target.scrollIntoView({block:'start'});return;
+ }
  if(b.dataset.lang){
   const opened=Array.from(app.querySelectorAll('details[data-chapter][open]'),node=>node.dataset.chapter);
   keep();lang=b.dataset.lang;save('lang',lang);redraw(view,false);
