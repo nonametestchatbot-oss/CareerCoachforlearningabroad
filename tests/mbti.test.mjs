@@ -64,12 +64,12 @@ test('Only a paid or manually released report reads the full private guide',asyn
  }
  assert.equal(reads,2)
 });
-test('16 distinct portraits, bilingual titles and locked reading in both locales',()=>{
+test('16 distinct character pairs, bilingual titles and locked reading in both locales',()=>{
  const src=readFileSync(new URL('../mbti.js',import.meta.url),'utf8');
  const window={addEventListener(){}};window.parent=window;
  const ctx=vm.createContext({window,location:{hash:''},document:{getElementById:()=>({})}});
  vm.runInContext(src.slice(0,src.indexOf("document.addEventListener('click'")),ctx);
- const faces=new Set();
+ const faces=new Set(), summaries=new Set();
  for(const [code,profile] of Object.entries(types)){
   ctx.person=profile;
   for(const locale of ['vi','en']){
@@ -79,14 +79,54 @@ test('16 distinct portraits, bilingual titles and locked reading in both locales
     const page=vm.runInContext(`lang=locale;result={profile:person,unlocked:access,report:{vi:[[],[],[]],en:[[],[],[]]},guides:{vi:[[["A",["bài đọc"]]],[],[]],en:[[["A",["read more"]]],[],[]]}};report()`,ctx);
     assert.ok(page.includes(profile));assert.ok(!page.includes(code));
     assert.equal(page.includes('class="english"'),locale==='vi');
+    const summary=page.match(/<p class="profile-summary">([^<]+)<\/p>/)?.[1];
+    assert.ok(summary?.length>75,profile);
+    assert.equal(summary,vm.runInContext("introductions[person][locale==='vi'?0:1]",ctx));
+    summaries.add(summary);
     assert.equal(page.includes('data-act="checkout"'),!unlocked);
     assert.equal(page.includes('bài đọc'),locale==='vi'&&unlocked);
     assert.equal(page.includes('read more'),locale==='en'&&unlocked);
     assert.equal((page.match(/<section>/g)||[]).length,3);
     assert.ok(page.includes('aria-pressed="true"'));
-    faces.add(page.match(/style="left:[^"]+/)[0])
+    const image=page.match(/<img src="(\/mbti-pairs\/[a-z]+\.jpg)"/);
+    assert.ok(image,profile);
+    assert.equal(image[1],'/mbti-pairs/'+profile.toLowerCase()+'.jpg');
+    if(!faces.has(image[1])){
+     const bytes=readFileSync(new URL('..'+image[1],import.meta.url));
+     assert.equal(bytes.readUInt16BE(0),0xffd8);
+    }
+    faces.add(image[1]);
    }
   }
  }
- assert.equal(faces.size,16)
+ assert.equal(faces.size,16);
+ assert.equal(summaries.size,32);
 });
+
+test('Submitting the last page shows the scored pair, title and introduction immediately',async()=>{
+ const src=readFileSync(new URL('../mbti.js',import.meta.url),'utf8');
+ const window={scrollTo(){}};window.parent=window;
+ const app={focus(){}},error={scrollIntoView(){}};
+ const document={getElementById:id=>({app,error})[id],body:{classList:{toggle(){}}},documentElement:{},querySelectorAll:()=>[]};
+ const fetch=async(url,options)=>{
+  const req=JSON.parse(options.body);
+  assert.equal(req.action,'submit');
+  const {profile}=score(req.answers,req.ties);
+  return {ok:true,json:async()=>({profile,unlocked:false,report:{vi:[[],[],[]],en:[[],[],[]]}})};
+ };
+ const ctx=vm.createContext({window,location:{hash:''},document,fetch,clearInterval});
+ vm.runInContext(src.slice(0,src.indexOf("document.addEventListener('click'")),ctx);
+ for(const [code,profile] of Object.entries(types)){
+  ctx.picks=pick(code);
+  for(const locale of ['vi','en']){
+   ctx.locale=locale;
+   await vm.runInContext("lang=locale;view='quiz';page=9;answers=picks;run('next')",ctx);
+   assert.equal(vm.runInContext('view',ctx),'report');
+   assert.equal(document.documentElement.lang,locale);
+   assert.ok(app.innerHTML.includes('/mbti-pairs/'+profile.toLowerCase()+'.jpg'));
+   assert.ok(app.innerHTML.includes('<h1>'+vm.runInContext('profileTitle()',ctx)+'</h1>'));
+   assert.ok(app.innerHTML.includes('class="profile-summary"'));
+  }
+ }
+});
+

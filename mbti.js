@@ -64,15 +64,66 @@ function quiz(){
 }
 function saveLink(){return `<div class="save"><small>${t('Giữ đường dẫn riêng để xem lại trên thiết bị khác. Ai có liên kết cũng có thể đọc kết quả của bạn.','Save your private link for other devices. Anyone with this link can read your result.')}</small>${btn('copy',t('Sao chép liên kết riêng','Copy private link'),'link')}<div id="copied"></div></div>`}
 const portraits={"Architect": "Kiến trúc sư", "Logician": "Nhà tư duy logic", "Commander": "Nhà chỉ huy", "Debater": "Nhà tranh biện", "Advocate": "Người bênh vực", "Mediator": "Người hòa giải", "Protagonist": "Người dẫn dắt", "Campaigner": "Người truyền cảm hứng", "Logistician": "Nhà hậu cần", "Defender": "Người bảo hộ", "Executive": "Nhà điều hành", "Consul": "Người kết nối", "Virtuoso": "Bậc thầy kỹ thuật", "Adventurer": "Nhà phiêu lưu", "Entrepreneur": "Doanh nhân", "Entertainer": "Nghệ sĩ trình diễn"};
+// A brief introduction is available in both the preview and the full report.
+const introductions={
+ Architect:[
+  'Trước khi bắt tay vào một việc, bạn thường hình dung đích đến rồi cân nhắc vài con đường để tới đó. Bạn có thể sớm nhận ra một quyết định hôm nay sẽ tạo ra trở ngại gì cho cả nhóm sau này.',
+  'You tend to picture the destination first and weigh several ways to get there. You may spot how a decision the team makes today could create an obstacle further down the road.'],
+ Logician:[
+  'Bạn thích tìm hiểu vì sao một điều lại đúng. Khi gặp một ví dụ trái với điều vừa học, bạn thường muốn lần lại từng giả định để tìm ra lời giải thích thuyết phục hơn.',
+  'You enjoy finding out why something is true. When an example contradicts what you just learned, you tend to revisit each assumption until you find a better explanation.'],
+ Commander:[
+  'Khi cả nhóm có nhiều ý tưởng nhưng chưa biết bắt đầu từ đâu, bạn thường giúp mọi người chọn một mục tiêu. Bạn sẵn sàng quyết định việc nào cần làm trước và huy động người phù hợp để thực hiện.',
+  'When a team has plenty of ideas but no clear starting point, you tend to help everyone settle on a goal. You are willing to set priorities and bring together the people who can make it happen.'],
+ Debater:[
+  'Ngay cả khi đồng ý với một ý tưởng, bạn vẫn có thể hào hứng thử lập luận ngược lại. Qua những cuộc trao đổi như vậy, bạn thường phát hiện giả định bị bỏ sót hoặc một cách giải quyết mới.',
+  'Even when you agree with an idea, you may enjoy arguing the other side. Talking it through often helps you uncover a hidden assumption or imagine a different solution.'],
+ Advocate:[
+  'Bạn thường để tâm đến điều người khác ngại nói ra. Khi một ý kiến quan trọng bị bỏ qua, bạn có xu hướng tìm hiểu câu chuyện phía sau và lên tiếng vì điều mình tin là công bằng.',
+  'You tend to notice what people hesitate to say. When an important point gets overlooked, you often want to understand the story behind it and speak up for what you believe is fair.'],
+ Mediator:[
+  'Bạn thường cần một khoảng lặng để hiểu cảm xúc của mình và điều thật sự có ý nghĩa với bạn. Khi nghe một người bạn kể chuyện, bạn dễ hình dung mình ở vị trí của họ và tìm được lời an ủi chân thành.',
+  'Quiet moments help you understand your feelings and what matters to you. When a friend shares a story, you can often imagine being in their shoes and find words of comfort that feel genuine.'],
+ Protagonist:[
+  'Bạn thường nhận ra khả năng của người khác ngay cả khi họ còn do dự. Trong một dự án chung, bạn có thể giúp một người bạn đủ tự tin thử sức bằng cách cùng họ chuẩn bị cho bước đầu tiên.',
+  'You often see potential in people while they are still unsure of themselves. On a group project, you might help a teammate find the confidence to try something new by taking the first step together.'],
+ Campaigner:[
+  'Một cuộc trò chuyện có thể khiến bạn nảy ra hàng loạt ý tưởng. Khi thấy một khả năng thú vị, bạn thường muốn chia sẻ ngay và rủ những người xung quanh cùng biến nó thành một trải nghiệm mới.',
+  'A single conversation can spark a whole range of ideas for you. When a possibility excites you, you often want to share it right away and invite others to try something new together.'],
+ Logistician:[
+  'Khi nhận một việc, bạn thường muốn biết rõ yêu cầu và cách kiểm tra kết quả. Sự cẩn thận giúp bạn phát hiện những chi tiết còn thiếu và hoàn thành đúng điều đã hứa với cả nhóm.',
+  'When you take on a task, you like to know what is expected and how to check the result. Your attention to detail helps you catch missing pieces and deliver what you promised the team.'],
+ Defender:[
+  'Bạn hay nhớ những chi tiết nhỏ về người mình quan tâm. Khi thấy ai đó đang quá tải, bạn thường chủ động đỡ họ một việc cụ thể, đôi khi trước cả khi họ kịp nhờ.',
+  'You tend to remember small details about the people you care about. When someone seems overwhelmed, you often find a practical way to lighten their load before they even ask.'],
+ Executive:[
+  'Bạn thường giúp cả nhóm biến một kế hoạch thành những việc cụ thể. Bạn làm rõ ai phụ trách phần nào, khi nào cần hoàn thành và chủ động điều chỉnh khi tiến độ bắt đầu chậm lại.',
+  'You often help a team turn a plan into concrete tasks. You clarify who owns each part, set deadlines and step in to make adjustments when work starts to fall behind.'],
+ Consul:[
+  'Khi một người mới bước vào nhóm, bạn thường để ý xem họ đã có ai trò chuyện cùng chưa. Bạn biết cách mở lời, giới thiệu mọi người với nhau và tạo cơ hội để ai cũng được tham gia.',
+  'When someone joins a group, you tend to notice whether they have anyone to talk to. You often start the conversation, introduce people and find ways for everyone to take part.'],
+ Virtuoso:[
+  'Bạn thường hiểu một thứ nhanh hơn khi được tự tay thử. Nếu nó hoạt động khác dự tính, bạn thích thay đổi từng chi tiết và quan sát kết quả để tìm ra nguyên nhân.',
+  'You tend to learn quickly by trying things yourself. When something behaves unexpectedly, you enjoy changing one detail at a time and watching what happens to find the cause.'],
+ Adventurer:[
+  'Bạn dễ bị thu hút bởi một màu sắc, âm thanh hay khoảnh khắc mà người khác đi ngang qua. Bạn thích tự mình khám phá rồi thể hiện điều mình cảm nhận theo một cách rất riêng.',
+  'A colour, a sound or a fleeting moment that others pass by may catch your attention. You enjoy exploring at your own pace and expressing what you notice in a way that feels distinctly yours.'],
+ Entrepreneur:[
+  'Khi tình huống bất ngờ thay đổi, bạn thường nhanh chóng nhận ra mình có thể làm gì với những thứ đang có. Bạn thích thử ngay một phương án, quan sát phản ứng thực tế rồi điều chỉnh.',
+  'When a situation changes suddenly, you often spot what you can do with the resources at hand. You like to try an approach, see how people or circumstances respond and adapt on the spot.'],
+ Entertainer:[
+  'Bạn thường cảm nhận rất nhanh bầu không khí của một nhóm. Một câu chuyện vui hay một hoạt động ngẫu hứng của bạn có thể giúp mọi người bớt ngại và cùng tận hưởng khoảnh khắc hiện tại.',
+  'You tend to pick up on the mood of a group quickly. A funny story or an impromptu activity can help people relax and enjoy the moment together.']
+};
 function profileTitle(){
  const n=result.profile;
  return lang==='vi'&&Object.hasOwn(portraits,n)?esc(portraits[n])+' <span class="english" lang="en">'+esc(n)+'</span>':esc(n);
 }
 function identity(){
  const n=result.profile,idx=Object.keys(portraits).indexOf(n);
- const face=idx<0?'':'<div class="portrait"><img src="/mbti-portraits.jpg" alt="'+esc(t(portraits[n],n))+'" style="left:-'+(idx%4*100)+'%;top:-'+(Math.floor(idx/4)*100)+'%"></div>';
+ const face=idx<0?'':'<div class="portrait"><img src="/mbti-pairs/'+n.toLowerCase()+'.jpg" width="627" height="627" alt="'+esc(t('Cặp nhân vật '+portraits[n],n+' character pair'))+'"></div>';
  return `<div class="identity mood-${Math.floor(idx/4)}">${face}<div class="bio">${tag(result.unlocked?t('Báo cáo đầy đủ','Full report'):t('Kết quả miễn phí','Free preview'))}<h1>${profileTitle()}</h1>
- <p>${t('Hãy nhớ lại câu hỏi bạn đặt ra lúc bắt đầu. Trong những gợi ý dưới đây, điều gì bạn muốn thử trước?','Think back to the question you started with. Which suggestion would you like to try first?')}</p>
+ ${idx<0?'':'<p class="profile-summary">'+esc(t(...introductions[n]))+'</p>'}
  <div class="switch" role="group" aria-label="${t('Ngôn ngữ báo cáo','Report language')}"><button data-lang="vi" lang="vi" aria-pressed="${lang==='vi'}">Tiếng Việt</button><button data-lang="en" lang="en" aria-pressed="${lang==='en'}">English</button></div></div></div>`;
 }
 function reading(i){
@@ -187,3 +238,4 @@ if(token)run('resume');
 let restoreChapters=[];
 window.addEventListener('beforeprint',()=>{restoreChapters=Array.from(app.querySelectorAll('details[data-chapter]:not([open])'));for(const item of restoreChapters)item.open=true});
 window.addEventListener('afterprint',()=>{for(const item of restoreChapters)item.open=false;restoreChapters=[]});
+
