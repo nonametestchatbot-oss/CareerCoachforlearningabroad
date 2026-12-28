@@ -13,6 +13,7 @@ function doPost(e) {
   const secret = props.getProperty('GIFT_AUTOMATION_SECRET') || '';
   if (!secret || !constantTimeEqual_(input.secret || input['x-gift-secret'], secret)) return json_({ok:false,error:'Unauthorized'});
   if (input.action === 'deliverGift') return deliverGift_(input);
+  if (input.action === 'sendMbtiAccess') return sendMbtiAccess_(input);
   if (input.action === 'sendAssessmentAccess') return sendAssessmentAccess_(input);
   return json_({ok:false,error:'Unknown action'});
 }
@@ -20,6 +21,31 @@ function requireSender_() {
   const actual = String(Session.getEffectiveUser().getEmail() || '').trim().toLowerCase();
   if (actual !== GIFT_SENDER_EMAIL) throw new Error('GIFT_SENDER_MISMATCH');
   return actual;
+}
+
+function sendMbtiAccess_(input) {
+  const email = String(input.email || '').trim().toLowerCase();
+  const code = String(input.accessCode || '').trim();
+  const id = String(input.requestId || '');
+  if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email) || !/^[0-9a-f]{24}$/.test(code) || !/^[0-9a-f-]{36}$/i.test(id)) return json_({ok:false});
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(4000)) return json_({ok:false});
+  try {
+    requireSender_();
+    const props = PropertiesService.getScriptProperties();
+    const key = 'mbti_access_' + id;
+    if (!props.getProperty(key)) {
+      const body = 'Chào bạn,\n\nLinh Coach đã cấp quyền xem báo cáo tính cách đầy đủ cho bạn.\n\nMã mở khóa của bạn là ' + code
+        + '\n\n1. Làm bài tại ' + GIFT_SITE_URL + '/mbti với địa chỉ ' + email
+        + '.\n2. Tại trang kết quả, nhập mã trên để mở khóa toàn bộ báo cáo. Bạn không cần thanh toán.\n3. Sao chép và giữ riêng đường dẫn kết quả. Đường dẫn có hiệu lực 28 ngày kể từ khi bạn hoàn thành bài test.'
+        + '\n\nMã chỉ dùng một lần. Nếu không yêu cầu mã này, bạn có thể bỏ qua email.\n\nLinh Coach';
+      MailApp.sendEmail({to:email,subject:'Mã mở khóa báo cáo tính cách MBTI | Linh Coach',body:body,name:'Linh Coach'});
+      props.setProperty(key, new Date().toISOString());
+    }
+    return json_({ok:true,mbti:true});
+  } catch (error) {
+    return json_({ok:false});
+  } finally { lock.releaseLock(); }
 }
 
 function sendAssessmentAccess_(input) {

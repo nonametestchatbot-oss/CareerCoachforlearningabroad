@@ -78,7 +78,7 @@ test('Only a payment or manual grant releases the complete guide and practical t
  let access={},reads=0;
  const preview=[Array(10).fill('one'),Array(10).fill('two'),['private']];
  t.mock.method(globalThis,'fetch',async url=>{
-  if(String(url).includes('mbti_sessions?'))return Response.json([{profile:'Architect',...access}]);
+  if(String(url).includes('mbti_sessions?'))return Response.json([{profile:'Architect',completed_at:new Date().toISOString(),...access}]);
   if(String(url).includes('guide-v1-Architect')){reads++;return Response.json([{material:fixture()}])}
   return Response.json([{material:{vi:preview,en:preview}}])
  });
@@ -101,6 +101,7 @@ test('16 distinct character pairs, bilingual titles and locked reading in both l
  const src=readFileSync(new URL('../mbti.js',import.meta.url),'utf8');
  const window={addEventListener(){}};window.parent=window;
  const ctx=vm.createContext({window,location:{hash:''},document:{getElementById:()=>({})}});
+ vm.runInContext(readFileSync(new URL('../mbti-format.js',import.meta.url),'utf8'),ctx);
  vm.runInContext(src.slice(0,src.indexOf("document.addEventListener('click'")),ctx);
  const faces=new Set(), summaries=new Set();
  for(const [code,profile] of Object.entries(types)){
@@ -111,7 +112,8 @@ test('16 distinct character pairs, bilingual titles and locked reading in both l
     ctx.access=unlocked;
     const page=vm.runInContext(`lang=locale;result={profile:person,unlocked:access,report:{vi:[[],[],[]],en:[[],[],[]]},guides:{vi:[[["A",["bài đọc"]]],[],[]],en:[[["A",["read more"]]],[],[]]}};report()`,ctx);
     assert.ok(page.includes(profile));assert.ok(!page.includes(code));
-    assert.equal(page.includes('class="english"'),locale==='vi');
+    assert.ok(page.includes('<h1>'+profile+(locale==='vi'?'s':'')+'</h1>'));
+    assert.doesNotMatch(page,/data-act="open"|download|print/i);
     const summary=page.match(/<p class="profile-summary">([^<]+)<\/p>/)?.[1];
     assert.ok(summary?.length>75,profile);
     assert.equal(summary,vm.runInContext("introductions[person][locale==='vi'?0:1]",ctx));
@@ -148,12 +150,13 @@ test('Submitting the last page shows the scored pair, title and introduction imm
   return {ok:true,json:async()=>({profile,unlocked:false,report:{vi:[[],[],[]],en:[[],[],[]]}})};
  };
  const ctx=vm.createContext({window,location:{hash:''},document,fetch,clearInterval});
+ vm.runInContext(readFileSync(new URL('../mbti-format.js',import.meta.url),'utf8'),ctx);
  vm.runInContext(src.slice(0,src.indexOf("document.addEventListener('click'")),ctx);
  for(const [code,profile] of Object.entries(types)){
   ctx.picks=pick(code);
   for(const locale of ['vi','en']){
    ctx.locale=locale;
-   await vm.runInContext("lang=locale;view='quiz';page=9;answers=picks;run('next')",ctx);
+   await vm.runInContext("token='a'.repeat(64);lang=locale;view='quiz';page=9;answers=picks;run('next')",ctx);
    assert.equal(vm.runInContext('view',ctx),'report');
    assert.equal(document.documentElement.lang,locale);
    assert.ok(app.innerHTML.includes('/mbti-pairs/'+profile.toLowerCase()+'.jpg'));
@@ -163,3 +166,73 @@ test('Submitting the last page shows the scored pair, title and introduction imm
  }
 });
 
+
+import {englishNames} from '../lib/mbti-reading.js';
+import {expiresAt} from '../lib/mbti.js';
+test('List hierarchy survives page breaks and labels are escaped',()=>{
+ const context=vm.createContext({esc:s=>s.replaceAll('<','&lt;')});
+ vm.runInContext(readFileSync(new URL('../mbti-format.js',import.meta.url),'utf8'),context);
+ const html=context.chapterHTML(['• Adaptable. Try it.\nNext:\nDefending a thesis','<img>\n• Ready. Go.'],['bcs','sb']);
+ assert.match(html,/<strong>Adaptable\.<\/strong> Try it\. Next:<ul class="subpoints"><li>Defending a thesis<\/li><li>&lt;img><\/li><\/ul><\/li>/);
+ assert.doesNotMatch(html,/<img>|<h4>/);
+ assert.equal(englishNames('Campaigner','Những người thuộc nhóm "Người vận động" và Người truyền cảm hứng'),'Campaigners và Campaigners');
+ assert.equal(englishNames('Defender','Bảo vệ luận án'),'Bảo vệ luận án');
+});
+const callMbti=(action,values={},admin=false)=>mbti({method:'POST',headers:{'content-type':'application/json',authorization:admin?'Bearer simulated':''},body:{action,token:'1'.repeat(64),...values}},mock());
+function testConfig(){
+ Object.assign(process.env,{SUPABASE_URL:'https://db.invalid',SUPABASE_SERVICE_ROLE_KEY:'demo',SUPABASE_ANON_KEY:'demo',ADMIN_EMAILS:'admin@example.invalid'});
+}
+test('Fixed 28 days for every reader action, independent admin downloads',async t=>{
+ testConfig();
+ const now=Date.now(),id='1'.repeat(36);
+ const row={id,profile:'Architect',created_at:new Date(now-40*86400000).toISOString(),completed_at:new Date(now-28*86400000).toISOString(),paid_at:new Date(now).toISOString()};
+ assert.equal(expiresAt(row),now);
+ t.mock.method(globalThis,'fetch',async(url,options)=>{
+  if(url.includes('/auth/v1/user'))return Response.json({email:process.env.ADMIN_EMAILS});
+  if(url.includes('mbti_sessions?'))return Response.json([row]);
+  if(url.includes('guide-v1-Architect'))return Response.json([{material:fixture()}]);
+  return Response.json([{material:{vi:[['tips'],[],[]],en:[[],[],[]]}}]);
+ });
+ for(const paid_at of [null,'paid']){
+  row.paid_at=paid_at;
+  for(const a of ['poll','submit','checkout','redeem','resume'])assert.equal((await callMbti(a)).c,410);
+ }
+ assert.equal((await callMbti('admin-download',{id})).c,403);
+ assert.equal((await callMbti('admin-download',{id},true)).d.sections[2][1][1][0],'friends-only');
+ row.completed_at=new Date(now-27*86400000).toISOString();row.paid_at=null;row.order_code='LC12345678';
+ assert.equal((await callMbti('resume')).d.awaitingPayment,true);
+ row.paid_at='paid';
+ assert.equal((await callMbti('poll')).d.unlocked,true);
+});
+test('Invitations require an admin, deliver a single email and store the digest only',async t=>{
+ testConfig();
+ Object.assign(process.env,{GIFT_APPS_SCRIPT_URL:'https://script.invalid',GIFT_AUTOMATION_SECRET:'test'});
+ const store=new Map([['GIFT_AUTOMATION_SECRET','test']]),messages=[];
+ const ctx=vm.createContext({
+  PropertiesService:{getScriptProperties:()=>({getProperty:k=>store.get(k),setProperty:(k,v)=>store.set(k,v)})},
+  LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},
+  Session:{getEffectiveUser:()=>({getEmail:()=>vm.runInContext('GIFT_SENDER_EMAIL',ctx)})},
+  MailApp:{sendEmail:x=>messages.push(x)},
+  ContentService:{MimeType:{JSON:'json'},createTextOutput:s=>({setMimeType:()=>JSON.parse(s)})}
+ });
+ vm.runInContext(readFileSync(new URL('../gift-automation/Code.gs',import.meta.url),'utf8'),ctx);
+ let row,request;
+ t.mock.method(globalThis,'fetch',async(url,opt)=>{
+  if(url.includes('/auth/v1/user'))return Response.json({email:process.env.ADMIN_EMAILS});
+  if(url.includes('mbti_invites?')){row=JSON.parse(opt.body);return Response.json([{id:'1'.repeat(36)}])}
+  request={postData:{contents:opt.body}};
+  return Response.json(ctx.doPost(request));
+ });
+ const email='reader@example.invalid';
+ assert.equal((await callMbti('admin-invite',{email})).c,403);
+ assert.equal((await callMbti('admin-invite',{email:'bad;x@example.invalid'},true)).c,400);
+ assert.deepEqual((await callMbti('admin-invite',{email},true)).d,{sent:true});
+ assert.equal(ctx.doPost(request).ok,true);
+ assert.equal(messages.length,1);assert.equal(messages[0].to,email);
+ const code=JSON.parse(request.postData.contents).accessCode;
+ assert.ok(messages[0].body.includes(code));assert.match(messages[0].body,/\/mbti.*28 ngày/s);
+ assert.ok(!JSON.stringify(row).includes(code));assert.equal(row.key_hash.length,64);
+ delete process.env.GIFT_APPS_SCRIPT_URL;
+ const fallback=await callMbti('admin-invite',{email},true);
+ assert.equal(fallback.d.sent,false);assert.equal(fallback.d.code.length,24);
+});

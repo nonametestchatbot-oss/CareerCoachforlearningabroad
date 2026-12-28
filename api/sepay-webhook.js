@@ -5,9 +5,6 @@ export default async function handler(req, res) {
   if (!process.env.SEPAY_API_KEY || req.headers.authorization !== expected) {
     return res.status(401).json({ ok: false, error: 'Unauthorized' });
   }
-  if (!process.env.APPS_SCRIPT_URL || !process.env.APPS_SCRIPT_SECRET) {
-    return res.status(500).json({ ok: false, error: 'Payment integration is not configured' });
-  }
 
   if (!process.env.SEPAY_OCB_VA) {
     return res.status(500).json({ ok: false, error: 'OCB virtual account is not configured' });
@@ -31,6 +28,9 @@ export default async function handler(req, res) {
   if (/LC\d{8}[ ._-]*MBTI/.test(content)) return confirmMbti(transaction,res);
   if (!/^LC\d{8}$/.test(code) && !/\bLC\d{8}\b/.test(content)) {
     return res.status(200).json({ success: true, ignored: true });
+  }
+  if (!process.env.APPS_SCRIPT_URL || !process.env.APPS_SCRIPT_SECRET) {
+    return res.status(500).json({ ok: false, error: 'Payment integration is not configured' });
   }
   const params = new URLSearchParams({
     action: 'confirmPayment',
