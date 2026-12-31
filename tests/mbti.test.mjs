@@ -277,3 +277,26 @@ test('Exclude publication notices in both languages without dropping ordinary re
  for(const text of ['NerIs','ＮＥＲＩＳ','© 2025','Bản quyền','Copyright notice','All rights reserved','Quyền tác giả','16Personalities'])assert.equal(readerText(text),'');
  for(const text of ['Your partner is listening.',"A driver’s license.",'Trí tuệ cảm xúc.'])assert.equal(readerText(text),text);
 });
+
+test('English edits stay in their own chapters and respect the preview budget',()=>{
+ const source=fixture();
+ const original=guideForReader('Architect',source,true);
+ const paragraphs=Array(40).fill('Learn a new skill today.').join('\n');
+ source.englishEdition=[{intro:'#A plan\n'+paragraphs+'\nPrivate ending.'},{growth:'#Try it\n'+paragraphs},{bonds:'#Together\n• A habit. Share time.\n◦ Listen.'}];
+ const full=guideForReader('Architect',source,true);
+ const free=guideForReader('Architect',source,false);
+ assert.deepEqual(full.vi,original.vi);
+ assert.deepEqual(full.en[2].slice(1),original.en[2].slice(1));
+ assert.deepEqual(full.en[2][0][1],['Together\n• A habit. Share time.\n◦ Listen.']);
+ assert.deepEqual(full.en[2][0][4],['hbs']);
+ assert.equal(full.en[0][0][1][0],'A plan\n'+paragraphs+'\nPrivate ending.');
+ assert.ok(full.en[1][0][1][0].startsWith('Try it\n'));
+ assert.ok(free.en[2].every(c=>c[1].length===0));
+ for(const i of [0,1]){
+  const partial=free.en[i][0][1][0];
+  assert.ok(full.en[i][0][1][0].startsWith(partial));
+  assert.equal(partial.match(/today\./g).length,11);
+  assert.equal(free.en[i][0][4][0],'h'+'p'.repeat(11));
+ }
+ assert.doesNotMatch(JSON.stringify(free),/Private ending|Share time|Learn a new skill today\.\s*Private/);
+});

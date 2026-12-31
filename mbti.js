@@ -63,58 +63,58 @@ function quiz(){
  <form id="quiz">${indexes.map((n,j)=>`<fieldset aria-labelledby="q${n}"><div id="q${n}" class="question"><span class="num">${more?j+1:n+1}.</span>${esc(source[n][0])}</div><div class="answers">${['A','B'].map((val,i)=>`<label><input required type="radio" name="${n}" value="${val}" ${values[n]===val?'checked':''}><span>${esc(source[n][i+1])}</span></label>`).join('')}</div></fieldset>`).join('')}
  <div class="bar">${btn('previous',t('← Quay lại','← Back'),'light')}<button>${more||page===9?t('Xem kết quả →','View result →'):t('Tiếp tục →','Continue →')}</button></div></form></div>`;
 }
-function saveLink(){const date=result.expiresAt?new Date(result.expiresAt).toLocaleString(lang==='vi'?'vi-VN':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'}):'';return `<div class="save"><small>${t('Liên kết có hiệu lực 28 ngày từ khi hoàn thành bài, kể cả khi mở khóa sau đó. Ai có liên kết cũng có thể đọc kết quả của bạn.','Your link lasts 28 days from completion, including if you unlock later. Anyone with this link can read your result.')} <b>${t('Hết hạn lúc ','Expires ')+esc(date)} (GMT+7).</b></small>${btn('copy',t('Sao chép liên kết riêng','Copy private link'),'link')}<div id="copied"></div></div>`}
+function saveLink(){const date=result.expiresAt?new Date(result.expiresAt).toLocaleString(lang==='vi'?'vi-VN':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'}):'';return `<div class="save"><small>${t('Liên kết có hiệu lực 28 ngày từ khi hoàn thành bài, kể cả khi mở khóa sau đó. Ai có liên kết cũng có thể đọc kết quả của bạn.','Your private link expires 28 days after you finish the test. Unlocking the report later does not extend that period. Keep the link private, as anyone who has it can see your results.')} <b>${t('Hết hạn lúc ','Expires ')+esc(date)} (GMT+7).</b></small>${btn('copy',t('Sao chép liên kết riêng','Copy private link'),'link')}<div id="copied"></div></div>`}
 
 // A brief introduction is available in both the preview and the full report.
 const introductions={
  Architect:[
   'Trước khi bắt tay vào một việc, bạn thường hình dung đích đến rồi cân nhắc vài con đường để tới đó. Bạn có thể sớm nhận ra một quyết định hôm nay sẽ tạo ra trở ngại gì cho cả nhóm sau này.',
-  'You tend to picture the destination first and weigh several ways to get there. You may spot how a decision the team makes today could create an obstacle further down the road.'],
+  'You often start by asking where you want to end up. As you compare possible routes, you may see how a choice your team makes now could cause trouble later.'],
  Logician:[
   'Bạn thích tìm hiểu vì sao một điều lại đúng. Khi gặp một ví dụ trái với điều vừa học, bạn thường muốn lần lại từng giả định để tìm ra lời giải thích thuyết phục hơn.',
-  'You enjoy finding out why something is true. When an example contradicts what you just learned, you tend to revisit each assumption until you find a better explanation.'],
+  'You like to understand the reasoning behind a claim. If one example fails to fit, you may go back through the assumptions one by one to work out what explains it better.'],
  Commander:[
   'Khi cả nhóm có nhiều ý tưởng nhưng chưa biết bắt đầu từ đâu, bạn thường giúp mọi người chọn một mục tiêu. Bạn sẵn sàng quyết định việc nào cần làm trước và huy động người phù hợp để thực hiện.',
-  'When a team has plenty of ideas but no clear starting point, you tend to help everyone settle on a goal. You are willing to set priorities and bring together the people who can make it happen.'],
+  'A team can have a dozen good ideas and still feel stuck. You often help people agree on a goal, decide what comes first and bring in the right people to get started.'],
  Debater:[
   'Ngay cả khi đồng ý với một ý tưởng, bạn vẫn có thể hào hứng thử lập luận ngược lại. Qua những cuộc trao đổi như vậy, bạn thường phát hiện giả định bị bỏ sót hoặc một cách giải quyết mới.',
-  'Even when you agree with an idea, you may enjoy arguing the other side. Talking it through often helps you uncover a hidden assumption or imagine a different solution.'],
+  'You might make a case against an idea you actually like. Hearing both sides can bring an unspoken assumption to light or suggest another way to solve the problem.'],
  Advocate:[
   'Bạn thường để tâm đến điều người khác ngại nói ra. Khi một ý kiến quan trọng bị bỏ qua, bạn có xu hướng tìm hiểu câu chuyện phía sau và lên tiếng vì điều mình tin là công bằng.',
-  'You tend to notice what people hesitate to say. When an important point gets overlooked, you often want to understand the story behind it and speak up for what you believe is fair.'],
+  'You often pick up on what someone finds hard to put into words. If others miss an important detail, you may want to find out why it matters and speak up for what seems fair.'],
  Mediator:[
   'Bạn thường cần một khoảng lặng để hiểu cảm xúc của mình và điều thật sự có ý nghĩa với bạn. Khi nghe một người bạn kể chuyện, bạn dễ hình dung mình ở vị trí của họ và tìm được lời an ủi chân thành.',
-  'Quiet moments help you understand your feelings and what matters to you. When a friend shares a story, you can often imagine being in their shoes and find words of comfort that feel genuine.'],
+  'Time alone helps you sort out how you feel and what you care about. When a friend opens up, you can often picture what they are going through and offer comfort in words you mean.'],
  Protagonist:[
   'Bạn thường nhận ra khả năng của người khác ngay cả khi họ còn do dự. Trong một dự án chung, bạn có thể giúp một người bạn đủ tự tin thử sức bằng cách cùng họ chuẩn bị cho bước đầu tiên.',
-  'You often see potential in people while they are still unsure of themselves. On a group project, you might help a teammate find the confidence to try something new by taking the first step together.'],
+  'You may recognise what someone can do long before they feel ready to try. In a group project, taking that first step alongside a teammate can give them the confidence to try something unfamiliar.'],
  Campaigner:[
   'Một cuộc trò chuyện có thể khiến bạn nảy ra hàng loạt ý tưởng. Khi thấy một khả năng thú vị, bạn thường muốn chia sẻ ngay và rủ những người xung quanh cùng biến nó thành một trải nghiệm mới.',
-  'A single conversation can spark a whole range of ideas for you. When a possibility excites you, you often want to share it right away and invite others to try something new together.'],
+  'One conversation can leave you with a dozen things you want to try. When an idea catches your imagination, you often want to tell someone straight away and see who will join you.'],
  Logistician:[
   'Khi nhận một việc, bạn thường muốn biết rõ yêu cầu và cách kiểm tra kết quả. Sự cẩn thận giúp bạn phát hiện những chi tiết còn thiếu và hoàn thành đúng điều đã hứa với cả nhóm.',
-  'When you take on a task, you like to know what is expected and how to check the result. Your attention to detail helps you catch missing pieces and deliver what you promised the team.'],
+  'Before you start, you like to know what a good result looks like and how you will check it. By catching small gaps along the way, you help the team count on what you promised.'],
  Defender:[
   'Bạn hay nhớ những chi tiết nhỏ về người mình quan tâm. Khi thấy ai đó đang quá tải, bạn thường chủ động đỡ họ một việc cụ thể, đôi khi trước cả khi họ kịp nhờ.',
-  'You tend to remember small details about the people you care about. When someone seems overwhelmed, you often find a practical way to lighten their load before they even ask.'],
+  'Small things about the people you love tend to stay with you. You may spot a task you can take off someone’s hands before they have to ask for help.'],
  Executive:[
   'Bạn thường giúp cả nhóm biến một kế hoạch thành những việc cụ thể. Bạn làm rõ ai phụ trách phần nào, khi nào cần hoàn thành và chủ động điều chỉnh khi tiến độ bắt đầu chậm lại.',
-  'You often help a team turn a plan into concrete tasks. You clarify who owns each part, set deadlines and step in to make adjustments when work starts to fall behind.'],
+  'You often turn a team’s plans into a clear list of who will do what and by when. If the work slips behind schedule, you step in to help adjust the plan.'],
  Consul:[
   'Khi một người mới bước vào nhóm, bạn thường để ý xem họ đã có ai trò chuyện cùng chưa. Bạn biết cách mở lời, giới thiệu mọi người với nhau và tạo cơ hội để ai cũng được tham gia.',
-  'When someone joins a group, you tend to notice whether they have anyone to talk to. You often start the conversation, introduce people and find ways for everyone to take part.'],
+  'When someone new arrives, you often check whether they have someone to talk to. You might say hello first, introduce them to others and help everyone find a way to join in.'],
  Virtuoso:[
   'Bạn thường hiểu một thứ nhanh hơn khi được tự tay thử. Nếu nó hoạt động khác dự tính, bạn thích thay đổi từng chi tiết và quan sát kết quả để tìm ra nguyên nhân.',
-  'You tend to learn quickly by trying things yourself. When something behaves unexpectedly, you enjoy changing one detail at a time and watching what happens to find the cause.'],
+  'Trying something for yourself often helps you learn quickly. If the result surprises you, you like to change one thing, watch what happens and repeat until you understand why.'],
  Adventurer:[
   'Bạn dễ bị thu hút bởi một màu sắc, âm thanh hay khoảnh khắc mà người khác đi ngang qua. Bạn thích tự mình khám phá rồi thể hiện điều mình cảm nhận theo một cách rất riêng.',
-  'A colour, a sound or a fleeting moment that others pass by may catch your attention. You enjoy exploring at your own pace and expressing what you notice in a way that feels distinctly yours.'],
+  'You might notice a particular sound, a shade of colour or a brief moment that others miss. You like to explore in your own time and find your own way to express what caught your eye.'],
  Entrepreneur:[
   'Khi tình huống bất ngờ thay đổi, bạn thường nhanh chóng nhận ra mình có thể làm gì với những thứ đang có. Bạn thích thử ngay một phương án, quan sát phản ứng thực tế rồi điều chỉnh.',
-  'When a situation changes suddenly, you often spot what you can do with the resources at hand. You like to try an approach, see how people or circumstances respond and adapt on the spot.'],
+  'A sudden change can make you quick to spot a use for what you already have. You enjoy testing an idea and adjusting it as soon as you see how people or events respond.'],
  Entertainer:[
   'Bạn thường cảm nhận rất nhanh bầu không khí của một nhóm. Một câu chuyện vui hay một hoạt động ngẫu hứng của bạn có thể giúp mọi người bớt ngại và cùng tận hưởng khoảnh khắc hiện tại.',
-  'You tend to pick up on the mood of a group quickly. A funny story or an impromptu activity can help people relax and enjoy the moment together.']
+  'You can often tell how a group is feeling within moments. You might tell a funny story or suggest something on the spot that helps everyone relax and enjoy being together.']
 };
 function profileTitle(){
  const n=result.profile;
@@ -138,29 +138,29 @@ function reading(i){
   if(locked)return '<li class="closed-topic">'+number+label+'<span class="access-label">'+lockIcon+t('Đã khóa','Locked')+'</span></li>';
   const action=partial?t('Đọc thử','Preview'):t('Đọc ngay','Read');
   const text=chapterHTML(pages,styles);
-  const more=partial?'<div class="continue-reading"><p>'+t('Bạn đã đọc hết phần miễn phí của chương này.','You’ve reached the end of this chapter’s preview.')+'</p>'+btn('offer',t('Xem cách đọc tiếp','See how to keep reading'),'light')+'</div>':'';
+  const more=partial?'<div class="continue-reading"><p>'+t('Bạn đã đọc hết phần miễn phí của chương này.','The free part of this chapter ends here.')+'</p>'+btn('offer',t('Xem cách đọc tiếp','See how to keep reading'),'light')+'</div>':'';
   return '<li><details data-chapter="'+i+'-'+c+'"><summary>'+number+label+'<span class="access-label"><span class="expand-label">'+action+'</span><span class="collapse-label">'+t('Thu gọn','Close')+'</span><span class="chevron" aria-hidden="true">⌄</span></span></summary><div class="chapter">'+text+more+btn('fold',t('Thu gọn chương','Close chapter'),'link')+'</div></details></li>';
  }).join('');
  return '<ol class="reading">'+rows+'</ol>';
 }
 function roadmap(){
- const intro=result.unlocked?t('Chọn một phần để đọc. Bạn có thể mở từng chương và xem các gợi ý thực hành ở cuối mỗi phần.','Choose a section, open a chapter or explore the practical tips at the end of each section.'):t('Bạn có thể đọc khoảng 30% nội dung của từng phần Sự nghiệp và Phát triển bản thân. Chọn “Đọc ngay” hoặc “Đọc thử” để bắt đầu.','Read about 30% of each of the Career and Personal Growth guides. Choose “Read” or “Preview” to begin.');
- return '<div class="roadmap"><h2>'+t('Bạn muốn hiểu rõ điều gì trước?','Where would you like to start?')+'</h2><p>'+intro+'</p><nav>'+title().map((s,i)=>btn('jump'+i,s,'light')).join('')+'</nav></div>';
+ const intro=result.unlocked?t('Chọn một phần để đọc. Bạn có thể mở từng chương và xem các gợi ý thực hành ở cuối mỗi phần.','Start with any chapter that interests you. At the end of each section, you’ll find ways to put what you’ve read into practice.'):t('Bạn có thể đọc khoảng 30% nội dung của từng phần Sự nghiệp và Phát triển bản thân. Chọn “Đọc ngay” hoặc “Đọc thử” để bắt đầu.','Your free preview covers about 30% of Career and about 30% of Personal Growth. Select “Read” or “Preview” on a chapter to get started.');
+ return '<div class="roadmap"><h2>'+t('Bạn muốn hiểu rõ điều gì trước?','What would you like to explore first?')+'</h2><p>'+intro+'</p><nav>'+title().map((s,i)=>btn('jump'+i,s,'light')).join('')+'</nav></div>';
 }
 function report(){
  const labels=t([
  'Thế mạnh trong công việc|Thử trong tuần này|Điều cần quan sát|Hướng nghề để kiểm chứng|Môi trường làm việc|Cách học|Khi phỏng vấn|Làm việc nhóm|Cách nhóm ra quyết định|Kế hoạch 30 ngày',
  'Điểm dễ bỏ qua|Một thay đổi nhỏ|Câu hỏi cho bạn|Nhịp năng lượng|Kiểm chứng suy nghĩ|Nhìn lại tiến bộ|Phản hồi và lòng tự trọng|Ra quyết định|Cam kết trong tuần|Sau bảy ngày',
  'Trong tình yêu|Một cách mở lời|Tình bạn|Lắng nghe|Kiểm tra cách hiểu|Khi bất đồng|Hàn gắn|Kế hoạch chung|Kết nối gia đình|Đồng hành với người thân|Thói quen cùng nhau'
- ],['Your contribution|Try this week|What to observe|Paths to test|Work environment|Learning style|Interview question|Collaboration|Team decisions|30-day plan','A blind spot|One small shift|A question for you|Energy|Test an assumption|Progress|Feedback and self-worth|Decisions|This week’s commitment|After seven days','Love|A conversation starter|Friendship|Listening|Checking assumptions|Disagreements|Repair|Shared plans|Family connection|Supporting family|Shared habits']);
+ ],['What you bring to work|A task for this week|What to look for|Careers to explore|Where you work best|How you learn|What to ask in an interview|Working with others|How your team makes choices|Your next 30 days','What you might miss|One change to try|A question to consider|What restores your energy|Check your assumptions|Signs of progress|How feedback affects you|Making a choice|Your promise for this week|A week later','Showing affection|Words to try|Staying close to friends|Making space to listen|Checking what you heard|When you disagree|Putting things right|Planning together|Time with family|Helping a family member|Routines you share']);
  return `<div class="narrow report">${identity()}${saveLink()}${roadmap()}
  ${title().map((s,i)=>{
    const status=result.unlocked?t('Đã mở toàn bộ','Full access'):i===2?t('Mục lục · Nội dung đã khóa','Contents · Locked'):t('Đọc miễn phí khoảng 30%','About 30% free');
    const extra=result.unlocked?'<details class="practice" data-chapter="tips-'+i+'"><summary>'+t('Gợi ý thực hành','Practical tips')+'</summary>'+result.report[lang][i].map((p,j)=>'<div class="field"><b>'+esc(labels[i].split('|')[j])+'</b><p>'+esc(p)+'</p></div>').join('')+'</details>':'';
    return `<section><div class="part-heading" id="section-${i}" tabindex="-1"><h2>${s}</h2><span>${status}</span></div>${reading(i)}${extra}${!result.unlocked&&i<2?btn('offer',t('Xem cách mở khóa 70% còn lại','How to unlock the remaining 70%'),'link'):''}</section>`;
  }).join('')}
- ${result.unlocked?'':`${result.awaitingPayment?'<p role="status">'+t('Đang chờ xác nhận thanh toán. Nếu đã chuyển khoản, bạn không cần chuyển lại.','Waiting for payment confirmation. If you already paid, do not pay again.')+'</p>':''}<div class="pay" id="report-offer" tabindex="-1">${tag(t('Thanh toán một lần','One-time payment'))}<h2>${t('Đọc trọn bộ báo cáo của bạn','Read your complete report')}</h2><p>${t('Công việc nào đáng để bạn thử? Khi nào nên tin vào quyết định của mình? Vì sao người thân đôi lúc hiểu khác điều bạn muốn nói?','Which roles are worth trying? When can you trust your judgement? Why do loved ones sometimes miss what you mean?')}</p><p>${t('Mở khóa 70% còn lại của Sự nghiệp và Phát triển bản thân, toàn bộ phần Mối quan hệ cùng các gợi ý thực hành cho cả ba phần.','Unlock the remaining 70% of Career and Personal Growth, all of Relationships, and practical tips for all three sections.')}</p>${btn('checkout',(result.awaitingPayment?t('Xem lại mã QR','View payment QR'):t('Mở khóa toàn bộ','Unlock full report'))+' · '+money(),'primary')}</div>
- <details><summary>${t('Bạn đã nhận mã qua email? Nhập mã tại đây','Received a code by email? Enter it here')}</summary><form id="redeem"><input class="code" name="code" aria-label="Code" placeholder="${t('Mã mở khóa theo email','Access code for your email')}" required><button>${t('Dùng mã','Redeem')}</button></form>${btn('refresh',t('Kiểm tra quyền đã cấp trực tiếp','Check direct access'),'link')}</details>`}
+ ${result.unlocked?'':`${result.awaitingPayment?'<p role="status">'+t('Đang chờ xác nhận thanh toán. Nếu đã chuyển khoản, bạn không cần chuyển lại.','We’re waiting for the bank to confirm your transfer. Please send the payment only once.')+'</p>':''}<div class="pay" id="report-offer" tabindex="-1">${tag(t('Thanh toán một lần','One-time payment'))}<h2>${t('Đọc trọn bộ báo cáo của bạn','Explore the rest of your report')}</h2><p>${t('Công việc nào đáng để bạn thử? Khi nào nên tin vào quyết định của mình? Vì sao người thân đôi lúc hiểu khác điều bạn muốn nói?','Which job would you try next? How do you know when to trust your own judgement? What might someone close to you hear differently from what you meant?')}</p><p>${t('Mở khóa 70% còn lại của Sự nghiệp và Phát triển bản thân, toàn bộ phần Mối quan hệ cùng các gợi ý thực hành cho cả ba phần.','Get the other 70% of both Career and Personal Growth, the complete guide to Relationships and practical exercises for all three topics.')}</p>${btn('checkout',(result.awaitingPayment?t('Xem lại mã QR','View payment QR'):t('Mở khóa toàn bộ','Unlock full report'))+' · '+money(),'primary')}</div>
+ <details><summary>${t('Bạn đã nhận mã qua email? Nhập mã tại đây','Have an access code in your inbox? Use it here.')}</summary><form id="redeem"><input class="code" name="code" aria-label="Code" placeholder="${t('Mã mở khóa theo email','Access code for your email')}" required><button>${t('Dùng mã','Redeem')}</button></form>${btn('refresh',t('Kiểm tra quyền đã cấp trực tiếp','Check direct access'),'link')}</details>`}
  <p>${btn('again',t('Làm bài mới','New test'),'link')}</p></div>`;
 }
 function checkout(){return `<div class="narrow">${tag(t('Thanh toán một lần','One-time payment'))}<h1>${t('Mở khóa báo cáo','Unlock report')} · ${profileTitle()}</h1>
