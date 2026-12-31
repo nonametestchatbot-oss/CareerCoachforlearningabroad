@@ -236,3 +236,44 @@ test('Invitations require an admin, deliver a single email and store the digest 
  const fallback=await callMbti('admin-invite',{email},true);
  assert.equal(fallback.d.sent,false);assert.equal(fallback.d.code.length,24);
 });
+
+import {assignChapters,readerText} from '../lib/mbti-reading.js';
+import {starts} from '../lib/mbti-boundaries.js';
+import {layout} from '../lib/mbti-layout.js';
+test('Chapter cuts preserve story endings, lists, translated sentences and source order',()=>{
+ const en=[['Opening.\nA story starts.','hp'],['The story ends.\nA new subject.\n• An example.','ppb']];
+ const vi=[['Mở đầu.\nChuyện bắt đầu.','hp'],['Chuyện kết thúc. Chủ đề mới.\n• Ví dụ.','pb']];
+ const marks=[['intro',0,0,0],['learn',1,1,0,1]];
+ assert.deepEqual(assignChapters(en,marks,'en')[0][1][1],['The story ends.','p']);
+ assert.deepEqual(assignChapters(en,marks,'en')[1][1][0],['A new subject.\n• An example.','pb']);
+ assert.deepEqual(assignChapters(vi,marks,'vi')[0][1][1],['Chuyện kết thúc.','p']);
+ assert.deepEqual(assignChapters(vi,marks,'vi')[1][1][0],['Chủ đề mới.\n• Ví dụ.','pb']);
+ const item=assignChapters([['• Work (example) New title','b']],[['skills',0,0,0],['strain',0,0,0,-1]],'en');
+ assert.deepEqual(item[0][1][0],['• Work (example)','b']);
+ assert.deepEqual(item[1][1][0],['New title','h']);
+});
+test('Every source position is covered once in all 16 bilingual guides',()=>{
+ assert.equal(Object.keys(starts).length,16);
+ for(const [profile,sections] of Object.entries(starts)){
+  assert.equal(sections.length,3);
+  for(const [i,marks] of sections.entries()){
+   assert.equal(new Set(marks.map(m=>m[0])).size,marks.length);
+   for(const lang of ['en','vi']){
+    const pages=layout[profile][i].split(' ').map((rule,j)=>{
+     const [en,vi]=rule.split('/'),roles=(lang==='vi'&&vi||en).split(':')[0];
+     return [Array.from(roles,(_,k)=>j+'-'+k+' first (item) A. B. C. D. E. F.').join('\n'),roles];
+    });
+    const groups=assignChapters(pages,marks,lang);
+    assert.ok(groups.every(([,parts])=>parts.length));
+    const expected=pages.flatMap(([page,roles])=>page.split('\n').filter((_,k)=>roles[k]!=='x')).join(' ');
+    assert.equal(groups.flatMap(([,items])=>items.map(([t])=>t)).join(' ').replaceAll('\n',' '),expected);
+   }
+  }
+ }
+ assert.deepEqual(starts.Campaigner[0].find(x=>x[0]==='learn'),['learn',8,1,1]);
+ assert.deepEqual(starts.Campaigner[0].find(x=>x[0]==='school'),['school',13,4,3]);
+});
+test('Exclude publication notices in both languages without dropping ordinary relationship examples',()=>{
+ for(const text of ['NerIs','ＮＥＲＩＳ','© 2025','Bản quyền','Copyright notice','All rights reserved','Quyền tác giả','16Personalities'])assert.equal(readerText(text),'');
+ for(const text of ['Your partner is listening.',"A driver’s license.",'Trí tuệ cảm xúc.'])assert.equal(readerText(text),text);
+});
